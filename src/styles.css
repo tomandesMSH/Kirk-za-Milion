@@ -1,0 +1,40 @@
+:root {
+  --bg: #0b1020;
+  --panel: rgba(9, 14, 28, 0.86);
+  --line: #2a3a5e;
+  --line-hi: #3f5688;
+  --text: #dbe4f5;
+  --muted: #8796b3;
+  --amber: #ffb000;
+  --amber-dk: #b87d00;
+  --green: #39ff88;
+  --red: #ff4d5e;
+  --pixel: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --step: 4px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
