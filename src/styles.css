@@ -38,3 +38,64 @@ input {
 button {
   cursor: pointer;
 }
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+}
+
+.screen {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 64px 16px 48px;
+  display: flex;
+  justify-content: center;
+}
+
+.screen > * {
+  width: 100%;
+  max-width: 640px;
+}
+
+/* --- pixelové rámečky --- */
+.panel,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-push,
+.hud-box,
+.q-card,
+.reveal,
+.tile,
+.icon-btn,
+.drawer,
+.countdown-pill,
+.answer-form input {
+  clip-path: polygon(
+    0 var(--step),
+    var(--step) var(--step),
+    var(--step) 0,
+    calc(100% - var(--step)) 0,
+    calc(100% - var(--step)) var(--step),
+    100% var(--step),
+    100% calc(100% - var(--step)),
+    calc(100% - var(--step)) calc(100% - var(--step)),
+    calc(100% - var(--step)) 100%,
+    var(--step) 100%,
+    var(--step) calc(100% - var(--step)),
+    0 calc(100% - var(--step))
+  );
+}
