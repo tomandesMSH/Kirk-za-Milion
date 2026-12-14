@@ -204,6 +204,17 @@ export async function signOut() {
   await applySession(await signInAnon())
 }
 
+/** Smaže účet a všechna data na serveru, pak i postup v tomhle prohlížeči, a začne znovu jako nový anonymní hráč. */
+export async function deleteAccount() {
+  if (!sb || !online.session) throw new Error('Server není dostupný.')
+  const { error } = await sb.rpc('delete_my_account')
+  if (error) throw new Error(error.message)
+  await sb.auth.signOut({ scope: 'local' })
+  localStorage.removeItem('kirk-za-milion-v1')
+  window.location.replace('#/')
+  window.location.reload()
+}
+
 export async function setNickname(nickname: string) {
   if (!sb || !online.session) throw new Error('offline')
   const nick = nickname.trim()

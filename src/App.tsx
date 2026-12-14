@@ -10,6 +10,7 @@ import Wrapped from './components/Wrapped'
 import Soon from './components/Soon'
 import Leaderboard from './components/Leaderboard'
 import Admin from './components/Admin'
+import Privacy from './components/Privacy'
 import { startOnline } from './game/online'
 import { dayNumber, questionsForDay } from './game/daily'
 import { QUESTIONS } from './data/questions'
@@ -106,6 +107,9 @@ export default function App() {
       break
     case 'admin':
       screen = <Admin setScene={setScene} />
+      break
+    case 'soukromi':
+      screen = <Privacy setScene={setScene} section={arg} />
       break
     case 'pripravujeme':
       screen = <Soon setScene={setScene} />

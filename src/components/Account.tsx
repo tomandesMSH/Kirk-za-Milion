@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { isOnline, linkEmail, signInEmail, signOut, useOnline } from '../game/online'
+import { deleteAccount, isOnline, linkEmail, signInEmail, signOut, useOnline } from '../game/online'
 import { NicknameForm } from './Leaderboard'
 
 /** Sekce „Účet“ v profilu: přezdívka, připojení e-mailu, přihlášení na jiném zařízení. */
@@ -9,6 +9,7 @@ export default function Account() {
   const [mode, setMode] = useState<'link' | 'login'>('link')
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   if (!isOnline()) return null
 
@@ -63,6 +64,46 @@ export default function Account() {
       )}
       {msg && <p className="muted">{msg}</p>}
       {net.session && <small className="muted account-id">ID hráče: {net.session.user.id}</small>}
+      {net.session && !net.admin && (
+        <div className="account-delete">
+          {confirmDelete ? (
+            <>
+              <p>
+                Opravdu? Smaže se účet, přezdívka, výsledky, série, hlášení, záloha i e-mail, na serveru i v tomhle prohlížeči. Vrátit to
+                nejde.
+              </p>
+              <div className="admin-actions">
+                <button
+                  type="button"
+                  className="btn-secondary danger"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true)
+                    try {
+                      await deleteAccount()
+                    } catch (x) {
+                      setMsg((x as Error).message)
+                      setBusy(false)
+                    }
+                  }}
+                >
+                  {busy ? '…' : 'ANO, SMAZAT VŠECHNO'}
+                </button>
+                <button type="button" className="link" onClick={() => setConfirmDelete(false)}>
+                  zrušit
+                </button>
+              </div>
+            </>
+          ) : (
+            <button type="button" className="link" onClick={() => setConfirmDelete(true)}>
+              Smazat účet a data
+            </button>
+          )}
+          <a className="link" href="#/soukromi">
+            Soukromí a podmínky
+          </a>
+        </div>
+      )}
     </section>
   )
 }

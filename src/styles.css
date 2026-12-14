@@ -1793,3 +1793,55 @@ button:disabled {
   pointer-events: none;
   user-select: none;
 }
+
+/* Soukromí a podmínky */
+.legal-link {
+  position: fixed;
+  left: calc(10px + env(safe-area-inset-left));
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  z-index: 5;
+  font: 400 11px/1 var(--mono);
+  color: var(--muted);
+}
+
+.legal-link:hover,
+.legal-link:focus-visible {
+  color: var(--text);
+}
+
+.legal ul {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+.legal li {
+  margin: 6px 0;
+}
+
+.legal a {
+  color: var(--amber);
+}
+
+.legal-foot {
+  text-align: center;
+}
+
+.account-delete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.account-delete p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.btn-secondary.danger {
+  color: var(--red);
+  border-color: var(--red);
+}

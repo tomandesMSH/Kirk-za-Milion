@@ -163,6 +163,7 @@ export default function Home({ setScene }: { setScene: SetScene }) {
       <button type="button" className="link soon-link" onClick={() => go('pripravujeme')}>
         Připravujeme: horký brambor · párty na TV ▸
       </button>
+      <a className="legal-link" href="#/soukromi">soukromí a podmínky</a>
       <footer className="foot">{isOnline() ? 'Statistiky jsou ze skutečných her. Dokud je hráčů málo, ukazujeme odhad.' : 'Offline režim · statistiky ostatních hráčů jsou odhad'}</footer>
     </div>
   )

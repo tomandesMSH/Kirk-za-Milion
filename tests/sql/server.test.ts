@@ -169,3 +169,25 @@ describe('admin', () => {
     expect(q0.top).toHaveLength(1)
   })
 })
+
+describe('smazání účtu', () => {
+  it('smaže hráče i všechna jeho data, admina ne', async () => {
+    const C = '00000000-0000-0000-0000-00000000000c'
+    await db.exec(`insert into auth.users values ('${C}')`)
+    await as(C, "insert into public.profiles (id, nickname) values (auth.uid(), 'smazat')")
+    await as(C, "insert into public.reports (qid, input) values ('ovoce', 'x')")
+    await check(C, 'daily', today, 0, qidOf(today, 0), 'x')
+    await rpc(C, 'submit_daily', [today])
+    await rpc(C, 'delete_my_account', [])
+    const left = (
+      await db.query<{ n: number }>(
+        `select (select count(*) from auth.users where id = $1) + (select count(*) from public.profiles where id = $1)
+              + (select count(*) from public.games where user_id = $1) + (select count(*) from public.reports where user_id = $1)
+              + (select count(*) from public.daily_rounds where user_id = $1) as n`,
+        [C],
+      )
+    ).rows[0].n
+    expect(Number(left)).toBe(0)
+    await expect(rpc(ADMIN, 'delete_my_account', [])).rejects.toThrow(/admin/)
+  })
+})
