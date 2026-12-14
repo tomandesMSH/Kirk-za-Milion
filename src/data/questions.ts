@@ -304,4 +304,30 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Antonín Svoboda|svoboda, Eduard Kučera|kučera, Pavel Baudiš|baudiš, Ivo Lukačovič|lukačovič, Oliver Dlouhý|dlouhý, Josef Průša|průša, Marek Rosa, Daniel Vávra|vávra, Terry A. Davis|terry davis, Tommy Flowers|flowers, Gunpei Yokoi|yokoi, Niklaus Wirth|wirth, Edgar F. Codd|codd, Barbara Liskov|liskov, Radia Perlman|perlman',
     },
   },
+  {
+    id: 'pripona',
+    q: 'Napiš příponu souboru',
+    topic: 'systemy',
+    t: {
+      10: 'exe, pdf, txt, jpg|jpeg, png, mp3, mp4, docx|doc',
+      15: 'složka|folder, zástupce, virus, exe.exe',
+      30: 'zip, html|htm, gif, xlsx|xls, pptx|ppt, py, js, csv, json, rar, wav, mov, avi, svg, bat, css, iso, dll',
+      60: 'java, cpp, c, h, php, sh, md, xml, yml|yaml, sql, log, ini, cfg, tar, gz, 7z, apk, dmg, msi, jar, psd, webp, mkv, flac, ogg, ttf, otf, ico, rtf, odt, tex, ts, ipynb, deb, rpm, bin, bmp',
+      85: 'tsx, jsx, rs, go, rb, kt, swift, lua, toml, env, lock, vue, scss, sass, wasm, so, dylib, o, obj, class, pyc, img, vmdk, vhd, sqlite|db, bak, tmp, sys, inf, reg, lnk, torrent, epub, mobi, heic, avif, blend, fbx, stl, gcode, dwg, mid|midi',
+      100: 'com, scr, pif, cab, chm, hlp, nfo, diz, cue, mdf, nes, wad, pak, bsp, swf, fla, eps, xcf, kra, ppm, tga, pcx, lzh, arj, zoo',
+    },
+  },
+  {
+    id: 'utok',
+    q: 'Napiš druh kybernetického útoku nebo malwaru',
+    topic: 'bezpecnost',
+    t: {
+      10: 'Virus, Phishing|fishing, Trojský kůň|trojan|trojan horse|trojský, DDoS|ddos útok, Ransomware, Malware',
+      15: 'Hacker, Heslo 1234|1234, Tchyně, Windows, Aktualizace|update',
+      30: 'Spyware, Adware, Keylogger, Červ|worm, Botnet, Spam, Rootkit, Brute force|brute-force, SQL injection|sql injekce|sqli, DoS, Man in the middle|mitm|man-in-the-middle, Backdoor|zadní vrátka, Zero-day|0day|zero day, Exploit, Scam',
+      60: 'XSS|cross-site scripting, CSRF, Sociální inženýrství|social engineering, Spoofing, Sniffing, Pharming, Smishing, Vishing, Whaling, Spear phishing, Cryptojacking, Clickjacking, Credential stuffing, Password spraying, DNS spoofing|dns poisoning, ARP spoofing, Buffer overflow|přetečení bufferu, Supply chain|supply chain attack, Scareware, Wiper, RAT, Session hijacking, Typosquatting, Deepfake, Juice jacking, Evil twin, Wardriving, Drive-by download',
+      85: 'Rainbow table, Replay attack, Side-channel|side channel, Timing attack, Rowhammer, Spectre, Meltdown, Heartbleed, Log4Shell, Stuxnet, WannaCry, NotPetya, ILOVEYOU|i love you, Mirai, Emotet, Conficker, Zeus, CryptoLocker, Pegasus, MyDoom, SQL Slammer|slammer, Code Red, Morris worm|morris, Bluejacking, Bluesnarfing, BadUSB, Rubber Ducky, Cold boot, Evil maid, Watering hole, Tailgating, Dumpster diving, Shoulder surfing, Quishing, SIM swap|sim swapping, XXE, SSRF, RCE, Path traversal|directory traversal, Prototype pollution, ReDoS, Zip bomb|zip bomba, Fork bomb|fork bomba, Billion laughs',
+      100: 'Brain, Creeper, Reaper, Elk Cloner, Jerusalem, Michelangelo, CIH|chernobyl, Melissa, Nimda, Sasser, Blaster, Storm Worm, Flame, Duqu, Regin, Shamoon, Samy worm|samy',
+    },
+  },
 ]
