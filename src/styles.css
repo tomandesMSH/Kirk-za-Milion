@@ -383,3 +383,71 @@ button:disabled {
   text-align: center;
   padding-top: calc(26vh - 30px);
 }
+
+.home-title {
+  position: relative;
+}
+
+.day-no {
+  position: absolute;
+  right: -34px;
+  top: 0;
+  font-family: var(--pixel);
+  color: var(--green);
+  font-size: 18px;
+}
+
+.home .muted {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.home .play-btn,
+.home-done {
+  margin-top: 14px;
+}
+
+.home-done {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.streak-badge {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  font-size: 14px;
+  background: #17110a;
+  color: var(--amber);
+  padding: 2px 8px;
+}
+
+.streak-badge::before {
+  content: '▲ ';
+  font-size: 10px;
+}
+
+.countdown {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.countdown b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.rules {
+  text-align: left;
+  font-size: 13px;
+  max-width: 520px;
+}
+
+.tier-list {
+  padding-left: 18px;
+  margin: 8px 0;
+}
