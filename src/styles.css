@@ -586,3 +586,37 @@ button:disabled {
   display: flex;
   flex-direction: column;
 }
+
+.hud-box.right {
+  text-align: right;
+}
+
+.hud-box small,
+.hud-progress small {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.hud-box b {
+  font-family: var(--pixel);
+  font-size: 18px;
+  color: var(--green);
+  white-space: nowrap;
+}
+
+.hud-box b.score {
+  color: var(--amber);
+}
+
+.hud-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.squares {
+  display: flex;
+  gap: 3px;
+}
