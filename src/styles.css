@@ -1134,3 +1134,49 @@ button:disabled {
   border: 2px solid var(--line-hi);
   font-weight: 800;
 }
+
+.rating button.on {
+  background: var(--amber);
+  color: #17110a;
+  border-color: var(--amber);
+}
+
+.suggest {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.suggest-row {
+  display: flex;
+  gap: 8px;
+}
+
+.suggest input {
+  flex: 1;
+  min-width: 0;
+  background: #070c18;
+  border: 2px solid var(--line-hi);
+  padding: 8px 10px;
+}
+
+.unlocked {
+  border-color: var(--amber);
+  text-align: center;
+}
+
+.creature-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* --- archiv --- */
+.archive-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+}
