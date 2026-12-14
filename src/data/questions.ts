@@ -356,4 +356,30 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'ed, TECO, QuickBASIC, Visual Basic 6|vb6, JBuilder, Acme, sam, WordStar, T602, Edlin',
     },
   },
+  {
+    id: 'cloud',
+    q: 'Napiš cloudovou službu nebo hosting',
+    topic: 'web',
+    t: {
+      10: 'Google Drive|drive, iCloud, OneDrive, Dropbox, AWS|amazon web services, Azure|microsoft azure',
+      15: 'Cloud, Mrak, Nebe, Google, Internet',
+      30: 'Google Cloud|gcp, Mega|mega.nz, Heroku, Firebase, Vercel, Netlify, DigitalOcean, Cloudflare, Oracle Cloud, IBM Cloud, Box, WeTransfer, GitHub, Ulož.to|uloz.to|ulozto',
+      60: 'Hetzner, OVHcloud|ovh, Linode, Vultr, Render, Fly.io|fly, Railway, Supabase, Backblaze, Wasabi, Alibaba Cloud|aliyun, Tencent Cloud, Scaleway, Wedos, Forpsi, Active24, pCloud, Proton Drive, Rackspace, Salesforce',
+      85: 'OpenShift, Cloud Foundry, Platform.sh, Glitch, PythonAnywhere, Deno Deploy, Koyeb, UpCloud, Exoscale, Contabo, Kinsta, WP Engine, Zoho, Tresorit, Sync.com, Seafile, Bunny.net|bunny, Fastly, Akamai, Equinix',
+      100: 'GeoCities, Angelfire, Tripod, Megaupload, RapidShare, Xdrive, Sweb.cz|sweb, Uschovna.cz|uschovna, Edisk.cz|edisk, Hellshare, Rajče.net|rajče',
+    },
+  },
+  {
+    id: 'konzole',
+    q: 'Napiš herní konzoli',
+    topic: 'kultura',
+    t: {
+      10: 'PlayStation|ps|ps5|ps4|playstation 5|playstation 4, Xbox, Nintendo Switch|switch, Game Boy|gameboy',
+      15: 'PC|počítač, Mobil|telefon, Steam, Joystick, Gamepad|ovladač',
+      30: 'PlayStation 2|ps2, PlayStation 3|ps3, PlayStation 1|ps1|psx, Wii, Nintendo DS|ds, PSP, Xbox 360|360, Steam Deck, NES, SNES|super nintendo, Nintendo 64|n64, 3DS|nintendo 3ds, GameCube, Wii U, Xbox One, Xbox Series X|series x',
+      60: 'Sega Mega Drive|mega drive|genesis, Atari 2600|atari, Dreamcast, PS Vita|vita, Game Boy Advance|gba, Game Boy Color|gbc, Sega Saturn|saturn, Master System, Game Gear, Meta Quest|oculus|quest, ZX Spectrum|spectrum, Commodore 64|c64, Amiga, N-Gage, Tamagotchi, Brick Game|brick, Switch 2|nintendo switch 2, ROG Ally, Ouya, Stadia',
+      85: 'Virtual Boy, Neo Geo, TurboGrafx-16|pc engine, Atari Jaguar|jaguar, Atari Lynx|lynx, 3DO, Sega 32X|32x, Mega-CD|sega cd, CD-i|philips cd-i, ColecoVision, Intellivision, Magnavox Odyssey|odyssey, Vectrex, WonderSwan, Neo Geo Pocket, Game & Watch, Playdate, Analogue Pocket, Pokémon Mini, Didaktik Gama, PMD 85, Atari ST, MSX, Amstrad CPC, Dendy',
+      100: 'Brown Box, Nimrod, Color TV-Game, Fairchild Channel F|channel f, Bally Astrocade|astrocade, Game.com|tiger game.com, Gizmondo, Zeebo, Nuon, Apple Pippin|pippin, Sega Pico|pico, R-Zone, HyperScan',
+    },
+  },
 ]
