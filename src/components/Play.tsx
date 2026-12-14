@@ -5,6 +5,7 @@ import type { QuestionDef } from '../data/questions'
 import { MISS_FLAVOR_REJECT, TIERS, layerAt, type Tier } from '../data/world'
 import { ROUNDS, ROUND_SECONDS, dayNumber, hashString } from '../game/daily'
 import { match } from '../game/match'
+import { descentMs } from './Scene'
 import { sfx } from '../game/sound'
 import { answerShare, formatShare } from '../game/stats'
 import { currentStreak, finishedGames, getState, total, update, useStore, type GameRecord, type Mode, type RoundRecord } from '../game/storage'
@@ -18,7 +19,7 @@ interface Props {
   setScene: SetScene
 }
 
-type Phase = 'intro' | 'countdown' | 'question' | 'dropping' | 'reveal'
+type Phase = 'intro' | 'countdown' | 'question' | 'dropping' | 'sinking' | 'reveal'
 
 interface Reveal {
   tier: Tier
@@ -32,7 +33,9 @@ interface Reveal {
 }
 
 const ROUND_MS = ROUND_SECONDS * 1000
-const LINE_TOP: Record<number, number> = { 10: 36, 15: 44, 30: 53, 60: 63, 85: 73, 100: 83 }
+// Sonda stojí na 40 % výšky, čáry úrovní jsou pod ní.
+const PROBE_AT = 0.4
+const LINE_TOP: Record<number, number> = { 10: 47, 15: 53, 30: 60, 60: 67, 85: 74, 100: 81 }
 const LINE_TIERS = [10, 15, 30, 60, 85, 100] as const
 
 function pick<T>(arr: T[], seed: string): T {
@@ -96,10 +99,10 @@ export default function Play({ mode, day, questions, setScene }: Props) {
   const q = questions[Math.min(roundIdx, questions.length - 1)]
 
   useEffect(() => {
-    if (phase === 'intro' || phase === 'countdown') setScene({ depth: points, anchor: points === 0 ? 0.26 : 0.2 })
-    else if (phase === 'reveal') setScene({ depth: points, anchor: 0.74 })
-    else setScene({ depth: points, anchor: 0.55 })
-  }, [phase, points, setScene])
+    if (phase === 'intro') setScene({ depth: points, anchor: points === 0 ? 0.26 : 0.2 })
+    // Během pádu slova sonda ještě stojí, klesne až potom.
+    else setScene({ depth: phase === 'dropping' && reveal ? points - reveal.tier : points, anchor: PROBE_AT })
+  }, [phase, points, reveal, setScene])
 
   const startRound = useCallback(
     (idx: number) => {
@@ -181,13 +184,19 @@ export default function Play({ mode, day, questions, setScene }: Props) {
       const passed = LINE_TIERS.filter((t) => t <= tier)
       passed.forEach((_, i) => setTimeout(() => sfx.passLine(i), 180 + i * 170))
       if (tier) setTimeout(() => sfx.sink(), 120)
-      setTimeout(
-        () => {
+      const fall = tier ? 450 + passed.length * 190 : 700
+      if (tier) {
+        setTimeout(() => setPhase('sinking'), fall + 120)
+        setTimeout(() => {
           setPhase('reveal')
           sfx.tier(tier)
-        },
-        tier ? 450 + passed.length * 190 : 700,
-      )
+        }, fall + 120 + descentMs(tier))
+      } else {
+        setTimeout(() => {
+          setPhase('reveal')
+          sfx.tier(tier)
+        }, fall)
+      }
     },
     [q, id, record, day, roundIdx],
   )
@@ -332,11 +341,11 @@ export default function Play({ mode, day, questions, setScene }: Props) {
         </div>
         <div className="hud-box right">
           <small>SKÓRE</small>
-          <b className="score">{points}</b>
+          <b className="score">{phase === 'dropping' && reveal ? points - reveal.tier : points}</b>
         </div>
       </div>
 
-      <div className="tier-lines" aria-hidden="true">
+      <div className={'tier-lines' + (phase === 'sinking' || phase === 'reveal' ? ' away' : '')} aria-hidden="true">
         {LINE_TIERS.map((tl) => (
           <div key={tl} className={'tier-line' + (reveal && reveal.tier >= tl ? ' passed' : '')} style={{ top: LINE_TOP[tl] + '%' }}>
             <span style={{ color: TIERS[tl].color }}>
@@ -354,9 +363,9 @@ export default function Play({ mode, day, questions, setScene }: Props) {
         <div className="q-hint">▼ vzácnější odpovědi klesají hlouběji ▼</div>
       </section>
 
-      {phase === 'dropping' && reveal && dropTo !== null && (
+      {(phase === 'dropping' || phase === 'sinking') && reveal && dropTo !== null && (
         <div
-          className={'drop-chip' + (reveal.tier ? '' : ' miss')}
+          className={'drop-chip' + (reveal.tier ? '' : ' miss') + (phase === 'sinking' ? ' gone' : '')}
           style={{ '--to': dropTo + '%', '--dur': 300 + LINE_TIERS.filter((x) => x <= reveal.tier).length * 190 + 'ms' } as React.CSSProperties}
         >
           {reveal.tier ? `„${reveal.input}“ ▼` : 'TIMEOUT'}

@@ -644,6 +644,11 @@ button:disabled {
   inset: 0;
   pointer-events: none;
   z-index: 1;
+  transition: opacity 0.3s ease-out;
+}
+
+.tier-lines.away {
+  opacity: 0;
 }
 
 .tier-line {
@@ -711,19 +716,24 @@ button:disabled {
   padding: 6px 14px;
   font-weight: 800;
   white-space: nowrap;
-  animation: drop var(--dur, 800ms) cubic-bezier(0.5, 0, 0.75, 1) forwards;
+  animation: drop var(--dur, 800ms) cubic-bezier(0.55, 0, 0.85, 0.45) forwards;
+  transition: opacity 0.35s ease-out;
+}
+
+.drop-chip.gone {
+  opacity: 0;
 }
 
 .drop-chip.miss {
   border-color: #5b6478;
   color: #8796b3;
   animation: fade-miss 0.7s forwards;
-  top: 30%;
+  top: calc(40% + 36px);
 }
 
 @keyframes drop {
   from {
-    top: 27%;
+    top: calc(40% + 28px);
   }
   to {
     top: var(--to);
@@ -747,10 +757,14 @@ button:disabled {
 }
 
 .reveal {
-  position: relative;
+  /* Karta odhalení je dole, aby sonda na 40 % zůstala vidět. */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
   z-index: 4;
-  margin: 18px auto 0;
-  max-width: 460px;
+  margin: 0 auto;
+  width: min(460px, calc(100% - 32px));
   background: rgba(6, 10, 20, 0.92);
   border: 2px solid var(--line-hi);
   padding: 18px;
@@ -760,7 +774,7 @@ button:disabled {
 
 @keyframes pop {
   from {
-    transform: scale(0.94);
+    transform: translateY(16px);
     opacity: 0;
   }
 }
@@ -1516,3 +1530,4 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+

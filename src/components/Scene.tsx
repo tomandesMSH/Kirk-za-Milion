@@ -114,6 +114,12 @@ function buildWorld() {
 
 const WORLD = buildWorld()
 
+/** Jak dlouho trvá sestup o daný počet bodů (ms). Sdílí to scéna i hra. */
+export function descentMs(points: number) {
+  return Math.round(1000 * Math.min(2, Math.max(1, 0.85 + Math.abs(points) * 0.0075)))
+}
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2)
+
 // Tvorové ze sbírky žijí ve svých vrstvách.
 const HOMES: Record<string, number> = {
   kachna: 18, nullpointer: 70, 'race-condition': 135, 'memory-leak': 200, spaghetti: 225, cron: 290,
@@ -148,6 +154,14 @@ export default function Scene({ depth, avatar, anchor = 0.42, probeX = 0.5, redu
     let camAnchor = anchorRef.current
     let px0 = probeXRef.current
     let last = performance.now()
+    // Sestup jako tween s pevnou délkou (ne exponenciální doplazení).
+    let goalPx = cur
+    let fromPx = cur
+    let tStart = 0
+    let tDur = 1
+    let goalAnchor = camAnchor
+    let fromAnchor = camAnchor
+    let aStart = 0
     const trail: { x: number; y: number; life: number; ch: string }[] = []
 
     const resize = () => {
@@ -170,9 +184,20 @@ export default function Scene({ depth, avatar, anchor = 0.42, probeX = 0.5, redu
       const t = now / 1000
       const goal = target.current * PX_PER_POINT
       const prev = cur
-      cur += (goal - cur) * Math.min(1, dt * 1.6)
-      if (Math.abs(goal - cur) < 0.5) cur = goal
-      camAnchor += (anchorRef.current - camAnchor) * Math.min(1, dt * 2)
+      if (goal !== goalPx) {
+        fromPx = cur
+        goalPx = goal
+        tStart = now
+        tDur = descentMs((goal - cur) / PX_PER_POINT)
+      }
+      const k = Math.min(1, (now - tStart) / tDur)
+      cur = fromPx + (goalPx - fromPx) * easeInOut(k)
+      if (anchorRef.current !== goalAnchor) {
+        fromAnchor = camAnchor
+        goalAnchor = anchorRef.current
+        aStart = now
+      }
+      camAnchor = fromAnchor + (goalAnchor - fromAnchor) * easeInOut(Math.min(1, (now - aStart) / 900))
       px0 += (probeXRef.current - px0) * Math.min(1, dt * 2)
       const cx = W * px0
       const camY = cur - H * camAnchor
