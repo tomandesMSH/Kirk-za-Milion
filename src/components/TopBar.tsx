@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { go, unlimitedPath } from '../nav'
 import { setMusic, sfx } from '../game/sound'
 import { update, useStore } from '../game/storage'
+import { useOnline } from '../game/online'
 
 const LINKS: { label: string; path: () => string; hint?: string }[] = [
   { label: 'Denní ponor', path: () => '' },
@@ -9,11 +10,13 @@ const LINKS: { label: string; path: () => string; hint?: string }[] = [
   { label: '⟲ Archiv', path: () => 'archiv' },
   { label: 'Můj profil', path: () => 'profil' },
   { label: 'Měsíční Wrapped', path: () => 'wrapped' },
-  { label: 'Připravujeme', path: () => 'pripravujeme', hint: 'žebříček · horký brambor · párty na TV' },
+  { label: 'Žebříček', path: () => 'zebricek' },
+  { label: 'Připravujeme', path: () => 'pripravujeme', hint: 'horký brambor · párty na TV' },
 ]
 
 export default function TopBar() {
   const s = useStore()
+  const net = useOnline()
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -66,7 +69,13 @@ export default function TopBar() {
                 {l.hint && <small>{l.hint}</small>}
               </button>
             ))}
-            <p className="drawer-foot">Prototyp. Statistiky ostatních hráčů jsou zatím odhad, dokud hra nemá server.</p>
+            {net.admin && (
+              <button type="button" className="drawer-link" onClick={() => go('admin')}>
+                <span>Admin</span>
+                <small>hlášení · návrhy · hodnocení</small>
+              </button>
+            )}
+            <p className="drawer-foot">{net.session ? 'Statistiky jsou ze skutečných her. Dokud je hráčů málo, ukazujeme odhad.' : 'Offline. Statistiky ostatních hráčů jsou odhad.'}</p>
           </nav>
         </div>
       )}

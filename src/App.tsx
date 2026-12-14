@@ -8,6 +8,9 @@ import Archive from './components/Archive'
 import Profile from './components/Profile'
 import Wrapped from './components/Wrapped'
 import Soon from './components/Soon'
+import Leaderboard from './components/Leaderboard'
+import Admin from './components/Admin'
+import { startOnline } from './game/online'
 import { dayNumber, questionsForDay } from './game/daily'
 import { QUESTIONS } from './data/questions'
 import { unlimitedPath } from './nav'
@@ -47,6 +50,10 @@ export default function App() {
   const hash = useHash()
   const [scene, setScene] = useState<SceneState>({ depth: 0, anchor: 0.42 })
   const today = dayNumber()
+
+  useEffect(() => {
+    void startOnline()
+  }, [])
 
   useEffect(() => {
     const unlock = () => {
@@ -93,6 +100,12 @@ export default function App() {
       break
     case 'wrapped':
       screen = <Wrapped key={arg ?? 'now'} month={arg} setScene={setScene} />
+      break
+    case 'zebricek':
+      screen = <Leaderboard setScene={setScene} />
+      break
+    case 'admin':
+      screen = <Admin setScene={setScene} />
       break
     case 'pripravujeme':
       screen = <Soon setScene={setScene} />

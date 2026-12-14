@@ -8,6 +8,7 @@ import { setMusic } from '../game/sound'
 import { currentStreak, update, useStore } from '../game/storage'
 import { go } from '../nav'
 import { ConfirmButton, Logo, SpriteView } from './ui'
+import Account from './Account'
 
 const qById = new Map(QUESTIONS.map((q) => [q.id, q]))
 
@@ -172,6 +173,8 @@ export default function Profile({ setScene }: { setScene: SetScene }) {
           </ul>
         </section>
       )}
+
+      <Account />
 
       <section className="panel settings">
         <h2>NASTAVENÍ</h2>
