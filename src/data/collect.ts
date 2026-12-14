@@ -292,4 +292,28 @@ export const CREATURES: Creature[] = [
     sprite: bug('#ff4d5e'),
     check: (c) => c.rounds.length === 7 && c.rounds.every((r) => r.tier >= 30),
   },
+  {
+    id: 'segfault',
+    name: 'Segfault',
+    line: 'Sáhl tam, kam neměl. A teď je tu s tebou na dně.',
+    how: 'Dostaň se až do vrstvy Křemík (650+ bodů).',
+    sprite: bug('#39ff88', '#0b1020'),
+    check: (c) => sum(c.rounds) >= 650,
+  },
+  {
+    id: 'zombie',
+    name: 'Zombie proces',
+    line: 'Už dávno skončil, ale pořád je v tabulce procesů.',
+    how: 'Dohraj den z archivu.',
+    sprite: bug('#7a9a6a'),
+    check: (c) => c.mode === 'archive',
+  },
+  {
+    id: 'cron',
+    name: 'Cron job',
+    line: 'Každý den ve stejný čas. Spolehlivý jako ty.',
+    how: 'Hraj 7 dní v řadě.',
+    sprite: bug('#8fa3bf'),
+    check: (c) => c.streak >= 7,
+  },
 ]
