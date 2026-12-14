@@ -848,3 +848,80 @@ button:disabled {
     transform: translateX(6px);
   }
 }
+
+.answer-form input {
+  flex: 1;
+  min-width: 0;
+  background: #070c18;
+  border: 2px solid var(--line-hi);
+  padding: 12px 14px;
+  font-size: 17px;
+  outline: none;
+}
+
+.answer-form input:focus {
+  border-color: var(--amber);
+}
+
+.btn-push {
+  background: var(--green);
+  color: #062312;
+  border: 0;
+  padding: 13px 14px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.timer {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.timer svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.timer-bg {
+  fill: rgba(7, 12, 24, 0.9);
+  stroke: #1a2440;
+  stroke-width: 4;
+}
+
+.timer-fg {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 4;
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.timer.urgent .timer-fg {
+  stroke: var(--red);
+}
+
+.timer span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer.urgent span {
+  color: var(--red);
+}
+
+/* --- výsledky --- */
+.results-head,
+.page-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  margin-top: 8px;
+}
