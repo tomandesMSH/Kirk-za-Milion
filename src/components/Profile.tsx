@@ -9,11 +9,13 @@ import { currentStreak, update, useStore } from '../game/storage'
 import { go } from '../nav'
 import { ConfirmButton, Logo, SpriteView } from './ui'
 import Account from './Account'
+import { useOnline } from '../game/online'
 
 const qById = new Map(QUESTIONS.map((q) => [q.id, q]))
 
 export default function Profile({ setScene }: { setScene: SetScene }) {
   const s = useStore()
+  const net = useOnline()
   useEffect(() => setScene({ depth: 300, anchor: 0.45, probeX: 0.86 }), [setScene])
   const lb = logbook(s)
   const type = playerType(s)
@@ -157,17 +159,20 @@ export default function Profile({ setScene }: { setScene: SetScene }) {
       {(s.reports.length > 0 || s.suggestions.length > 0) && (
         <section className="panel">
           <h2>
-            ČEKÁ NA ODESLÁNÍ <small>až bude mít hra server</small>
+            TVOJE HLÁŠENÍ{' '}
+            <small>
+              {[...s.reports, ...s.suggestions].some((x) => !x.sent) ? 'něco ještě čeká na odeslání' : 'vše odesláno'}
+            </small>
           </h2>
           <ul className="plain-list">
             {s.reports.map((r, i) => (
               <li key={'r' + i}>
-                chybějící odpověď „{r.text}“ <small className="muted">· {qById.get(r.qid)?.q}</small>
+                chybějící odpověď „{r.text}“ <small className="muted">· {qById.get(r.qid)?.q}{r.sent ? '' : ' · čeká'}</small>
               </li>
             ))}
             {s.suggestions.map((x, i) => (
               <li key={'s' + i}>
-                návrh otázky: „{x.text}“
+                návrh otázky: „{x.text}“{x.sent ? '' : <small className="muted"> · čeká</small>}
               </li>
             ))}
           </ul>
@@ -231,7 +236,9 @@ export default function Profile({ setScene }: { setScene: SetScene }) {
             }}
           />
         </div>
-        <small className="muted">Postup se ukládá jen v tomhle prohlížeči.</small>
+        <small className="muted">
+          {net.session && !net.anonymous ? 'Postup se zálohuje k tvému účtu.' : 'Postup se ukládá jen v tomhle prohlížeči.'}
+        </small>
       </section>
     </div>
   )
