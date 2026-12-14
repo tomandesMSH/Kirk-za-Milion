@@ -1209,3 +1209,42 @@ button:disabled {
   color: var(--muted);
   font-size: 12px;
 }
+
+.a-q {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #b9c5dc;
+}
+
+.a-play {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.a-score {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 700;
+}
+
+.mini-bars {
+  display: inline-flex;
+  gap: 2px;
+  align-items: flex-start;
+  height: 16px;
+}
+
+.mini-bars i {
+  width: 4px;
+  display: block;
+}
+
+/* --- profil --- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  text-align: center;
+}
