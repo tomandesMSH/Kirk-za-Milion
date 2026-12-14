@@ -213,6 +213,8 @@ export interface DepthFact {
 export const FACTS: DepthFact[] = [
   { at: 12, text: 'myš poprvé předvedl Douglas Engelbart v roce 1968' },
   { at: 28, text: 'okna a ikony ukázal už Xerox Alto v roce 1973' },
+  { at: 52, text: 'první web běží od roku 1991 na info.cern.ch' },
+  { at: 78, text: 'JavaScript vznikl v roce 1995 zhruba za 10 dní' },
 ]
 
 export const MISS_FLAVOR_REJECT = [
