@@ -620,3 +620,82 @@ button:disabled {
   display: flex;
   gap: 3px;
 }
+
+.sq {
+  width: 12px;
+  height: 12px;
+  background: #1a2440;
+  border: 1px solid var(--line-hi);
+}
+
+.sq.now {
+  background: var(--amber);
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.tier-lines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tier-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.tier-line span {
+  position: absolute;
+  right: 40px;
+  top: -16px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  opacity: 0.35;
+}
+
+.tier-line.passed {
+  border-top-color: rgba(255, 255, 255, 0.25);
+}
+
+.tier-line.passed span {
+  opacity: 0.9;
+}
+
+.q-card {
+  position: relative;
+  z-index: 3;
+  margin: 70px auto 0;
+  background: rgba(9, 14, 28, 0.92);
+  border: 2px solid var(--line-hi);
+  padding: 14px 18px;
+  max-width: 460px;
+}
+
+.q-kicker {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.q-text {
+  font-family: var(--mono);
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 6px 0;
+  font-weight: 800;
+}
+
+.q-hint {
+  font-size: 11px;
+  color: var(--muted);
+}
