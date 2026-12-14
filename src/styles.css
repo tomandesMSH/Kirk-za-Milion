@@ -451,3 +451,42 @@ button:disabled {
   padding-left: 18px;
   margin: 8px 0;
 }
+
+.tier-list li {
+  margin: 4px 0;
+}
+
+.yesterday {
+  width: 100%;
+  max-width: 440px;
+  padding: 0;
+  text-align: left;
+}
+
+.y-head {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.y-body {
+  padding: 0 14px 12px;
+  font-size: 12px;
+}
+
+.y-q {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+
+.y-question {
+  color: var(--muted);
+}
+
+.y-best {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
