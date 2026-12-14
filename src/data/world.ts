@@ -211,6 +211,8 @@ export interface DepthFact {
 
 // Zajímavosti, které se objevují po stranách při sestupu.
 export const FACTS: DepthFact[] = [
+  { at: 12, text: 'myš poprvé předvedl Douglas Engelbart v roce 1968' },
+  { at: 28, text: 'okna a ikony ukázal už Xerox Alto v roce 1973' },
 ]
 
 export const MISS_FLAVOR_REJECT = [
