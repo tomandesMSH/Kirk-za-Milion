@@ -170,6 +170,18 @@ describe('admin', () => {
   })
 })
 
+describe('koncepty otázek', () => {
+  it('zakládá a čte jen admin', async () => {
+    const ins = "insert into public.question_drafts (text, topic) values ('Napiš testovací otázku', 'web')"
+    await expect(as(B, ins)).rejects.toThrow()
+    await as(ADMIN, ins)
+    expect(await as(B, 'select * from public.question_drafts')).toEqual([])
+    const rows = await as<{ text: string; status: string }>(ADMIN, 'select text, status from public.question_drafts')
+    expect(rows).toEqual([{ text: 'Napiš testovací otázku', status: 'new' }])
+    await expect(as(ADMIN, "insert into public.question_drafts (text, topic) values ('Špatné téma', 'nic')")).rejects.toThrow()
+  })
+})
+
 describe('smazání účtu', () => {
   it('smaže hráče i všechna jeho data, admina ne', async () => {
     const C = '00000000-0000-0000-0000-00000000000c'

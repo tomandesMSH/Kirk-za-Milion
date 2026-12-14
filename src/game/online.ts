@@ -457,6 +457,49 @@ export async function adminResolve(table: 'reports' | 'suggestions', ids: number
   if (error) throw error
 }
 
+export interface QuestionDraft {
+  id: number
+  text: string
+  topic: string
+  num: boolean
+  keys: boolean
+  note: string | null
+  status: 'new' | 'done' | 'rejected'
+  created_at: string
+}
+
+export async function adminDrafts(): Promise<QuestionDraft[]> {
+  if (!sb) return []
+  const { data, error } = await sb
+    .from('question_drafts')
+    .select('id, text, topic, num, keys, note, status, created_at')
+    .eq('status', 'new')
+    .order('created_at')
+  if (error) throw error
+  return (data ?? []) as QuestionDraft[]
+}
+
+/** Uloží koncept otázky; když vznikl z návrhu hráče, návrh označí jako přijatý. */
+export async function adminAddDraft(d: { text: string; topic: string; num: boolean; keys: boolean; note: string }, suggestionId: number | null) {
+  if (!sb) throw new Error('Server není dostupný.')
+  const { error } = await sb.from('question_drafts').insert({
+    text: d.text.trim(),
+    topic: d.topic,
+    num: d.num,
+    keys: d.keys,
+    note: d.note.trim() || null,
+    suggestion_id: suggestionId,
+  })
+  if (error) throw error
+  if (suggestionId != null) await adminResolve('suggestions', [suggestionId], 'accepted')
+}
+
+export async function adminSetDraft(id: number, status: 'done' | 'rejected') {
+  if (!sb) return
+  const { error } = await sb.from('question_drafts').update({ status }).eq('id', id)
+  if (error) throw error
+}
+
 /** Přidá odpověď do slovníku (nová odpověď v úrovni, nebo alias k existující) a označí hlášení. */
 export async function adminAddAnswer(q: QuestionDef, text: string, tier: number, aliasOf: string | null, reportIds: number[]) {
   if (!sb) throw new Error('Server není dostupný.')

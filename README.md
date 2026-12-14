@@ -58,6 +58,8 @@ Po změně otázek:
 
 Odpovědi nahlášené hráči jde na `#/admin` rovnou přidat do slovníku (nová odpověď, nebo jiný zápis existující). Platí hned, ale příští seed by je smazal, takže je převezmi do datového repozitáře: na `#/admin` dej **Stáhnout přírůstky**, ulož soubor jako `additions.json` do `../Kirk-za-Milion-data/`, spusť `npm run data:sync` a commitni datový repozitář. Přírůstky se připojí ke slovníkům; co už tam je, se přeskočí. Admin stránka ukazuje i kvalitu otázek: kolik kol skončilo bez odpovědi, skutečné podíly odpovědí proti odhadu a nejčastější netrefené vstupy.
 
+Nové otázky jde přidávat i z mobilu: na `#/admin` v panelu **Nové otázky** ulož text, téma a případně poznámku (návrhy hráčů jde převzít tlačítkem **Beru…**). Pak dej **Kopírovat pro Claude** a seznam vlož do chatu s Claude Code v tomhle repozitáři. Claude dopíše odpovědi do `../Kirk-za-Milion-data/` a spustí `npm run data:sync`. Ty nahraješ `seed.sql`, commitne se a pushnou oba repozitáře a koncept označíš **Hotovo** (otázky, které už ve hře jsou, mají štítek „ve hře“).
+
 Rozpis (`src/data/schedule.json`) je pevný: uplynulé dny, dnešek a zítřek se nikdy nemění, nové otázky se dostanou jen do budoucích dní. Nikdy nepoužité otázky jdou v rozpisu první.
 
 ## Struktura

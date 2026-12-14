@@ -1714,6 +1714,27 @@ button:disabled {
   flex: 1 1 160px;
 }
 
+.admin-draft input[aria-label='Text otázky'] {
+  flex-basis: 100%;
+}
+
+.admin-add .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.admin-add .check input {
+  flex: none;
+}
+
+.admin-ok {
+  font-size: 11px;
+  color: var(--green);
+  margin-left: 6px;
+}
+
 .admin-err {
   flex-basis: 100%;
   margin: 0;

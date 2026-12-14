@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SetScene } from '../App'
-import { QUESTIONS, type QuestionDef } from '../data/questions'
+import { QUESTIONS, TOPICS, type QuestionDef, type TopicId } from '../data/questions'
 import { TIERS } from '../data/world'
 import { formatDay } from '../game/daily'
 import {
   adminAddAnswer,
+  adminAddDraft,
+  adminDrafts,
+  adminSetDraft,
   adminAdditions,
   adminData,
   adminQuestionStats,
   adminResolve,
   loadAnswers,
   useOnline,
+  type QuestionDraft,
   type QuestionStat,
 } from '../game/online'
 import { Logo } from './ui'
@@ -158,6 +162,65 @@ function Quality({ stat, onAdded }: { stat: QuestionStat; onAdded: () => void })
   )
 }
 
+const sameText = (a: string, b: string) => a.trim().toLowerCase().replace(/\s+/g, ' ') === b.trim().toLowerCase().replace(/\s+/g, ' ')
+const inGame = (d: QuestionDraft) => QUESTIONS.some((q) => sameText(q.q, d.text))
+
+/** Formulář pro novou otázku. Odpovědi se doplní později v datovém repozitáři. */
+function DraftForm({ initial, suggestionId, onDone }: { initial: string; suggestionId: number | null; onDone: () => void }) {
+  const [text, setText] = useState(initial)
+  const [topic, setTopic] = useState<TopicId>('web')
+  const [num, setNum] = useState(false)
+  const [keys, setKeys] = useState(false)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  useEffect(() => setText(initial), [initial])
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (text.trim().length < 3) return setMsg('Otázka je moc krátká.')
+    setBusy(true)
+    setMsg(null)
+    try {
+      await adminAddDraft({ text, topic, num, keys, note }, suggestionId)
+      setText('')
+      setNote('')
+      setNum(false)
+      setKeys(false)
+      setMsg('Uloženo.')
+      onDone()
+    } catch (err) {
+      setMsg((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="admin-add admin-draft" onSubmit={submit}>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Napiš…" maxLength={200} aria-label="Text otázky" />
+      <select value={topic} onChange={(e) => setTopic(e.target.value as TopicId)} aria-label="Téma">
+        {(Object.keys(TOPICS) as TopicId[]).map((id) => (
+          <option key={id} value={id}>
+            {TOPICS[id]}
+          </option>
+        ))}
+      </select>
+      <label className="check">
+        <input type="checkbox" checked={num} onChange={(e) => setNum(e.target.checked)} /> odpověď je číslo
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={keys} onChange={(e) => setKeys(e.target.checked)} /> klávesové zkratky
+      </label>
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Poznámka (nepovinná)" maxLength={500} aria-label="Poznámka" />
+      <button type="submit" className="btn-secondary" disabled={busy}>
+        {suggestionId != null ? 'Uložit (návrh přijmout)' : 'Uložit otázku'}
+      </button>
+      {msg && <p className="muted admin-err">{msg}</p>}
+    </form>
+  )
+}
+
 export default function Admin({ setScene }: { setScene: SetScene }) {
   useEffect(() => setScene({ depth: 410, anchor: 0.45, probeX: 0.86 }), [setScene])
   const net = useOnline()
@@ -165,6 +228,9 @@ export default function Admin({ setScene }: { setScene: SetScene }) {
   const [stats, setStats] = useState<QuestionStat[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [adding, setAdding] = useState<string | null>(null)
+  const [drafts, setDrafts] = useState<QuestionDraft[] | null>(null)
+  const [prefill, setPrefill] = useState<{ text: string; id: number | null }>({ text: '', id: null })
+  const [copied, setCopied] = useState(false)
 
   const load = useCallback(() => {
     adminData()
@@ -173,7 +239,34 @@ export default function Admin({ setScene }: { setScene: SetScene }) {
     adminQuestionStats()
       .then(setStats)
       .catch((e) => setErr((e as Error).message))
+    adminDrafts()
+      .then(setDrafts)
+      .catch((e) => setErr((e as Error).message))
   }, [])
+
+  const setDraft = async (id: number, status: 'done' | 'rejected') => {
+    try {
+      await adminSetDraft(id, status)
+      load()
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+  }
+
+  // Seznam pro Claude: vložíš ho do chatu a odpovědi se dogenerují v datovém repozitáři.
+  const copyDrafts = async () => {
+    const list = (drafts ?? [])
+      .filter((d) => !inGame(d))
+      .map(({ id, text, topic, num, keys, note }) => ({ id, q: text, topic, ...(num && { num }), ...(keys && { keys }), ...(note && { note }) }))
+    const body = 'Dogeneruj odpovědi k novým otázkám z adminu Kirk za Milion:\n' + JSON.stringify(list, null, 2)
+    try {
+      await navigator.clipboard.writeText(body)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setErr('Schránka není dostupná.')
+    }
+  }
   useEffect(() => {
     if (net.admin) load()
   }, [net.admin, load])
@@ -218,6 +311,45 @@ export default function Admin({ setScene }: { setScene: SetScene }) {
         <h1>ADMIN</h1>
       </header>
       {err && <p className="muted">{err}</p>}
+
+      <section className="panel" id="nove-otazky">
+        <h2>
+          NOVÉ OTÁZKY <small>{drafts?.length ?? 0}</small>
+        </h2>
+        <p className="muted">
+          Ulož otázku a odpovědi k ní pak dogeneruje Claude: zkopíruj seznam a vlož ho do chatu. Otázka se objeví ve hře až po
+          data:sync, novém seedu a nasazení.
+        </p>
+        <DraftForm initial={prefill.text} suggestionId={prefill.id} onDone={() => (setPrefill({ text: '', id: null }), load())} />
+        {!!drafts?.length && (
+          <button type="button" className="btn-secondary" onClick={copyDrafts}>
+            {copied ? 'Zkopírováno' : 'Kopírovat pro Claude'}
+          </button>
+        )}
+        <ul className="admin-list">
+          {drafts?.map((d) => (
+            <li key={d.id}>
+              <div>
+                {d.text} {inGame(d) && <span className="admin-ok">ve hře</span>}
+                <small>
+                  {TOPICS[d.topic as TopicId] ?? d.topic}
+                  {d.num && ' · číslo'}
+                  {d.keys && ' · zkratky'}
+                  {d.note && ` · ${d.note}`}
+                </small>
+              </div>
+              <div className="admin-actions">
+                <button type="button" className="btn-secondary" onClick={() => setDraft(d.id, 'done')}>
+                  Hotovo
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => setDraft(d.id, 'rejected')}>
+                  Smazat
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="panel">
         <h2>
@@ -284,8 +416,15 @@ export default function Admin({ setScene }: { setScene: SetScene }) {
                 <small>{new Date(x.created_at).toLocaleString('cs-CZ')}</small>
               </div>
               <div className="admin-actions">
-                <button type="button" className="btn-secondary" onClick={() => resolve('suggestions', [x.id], 'accepted')}>
-                  Beru
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setPrefill({ text: x.text, id: x.id })
+                    document.getElementById('nove-otazky')?.scrollIntoView({ behavior: 'smooth' })
+                  }}
+                >
+                  Beru…
                 </button>
                 <button type="button" className="btn-secondary" onClick={() => resolve('suggestions', [x.id], 'rejected')}>
                   Zamítnout
