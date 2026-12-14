@@ -230,6 +230,8 @@ export const FACTS: DepthFact[] = [
   { at: 588, text: 'Intel 4004 z roku 1971 měl asi 2 300 tranzistorů' },
   { at: 620, text: 'ENIAC (1945) vážil kolem 27 tun' },
   { at: 662, text: 'tranzistor vynalezli v Bellových laboratořích v roce 1947' },
+  { at: 684, text: 'dnešní čipy mají desítky miliard tranzistorů' },
+  { at: 698, text: 'dno stacku — pod tebou už je jen písek' },
 ]
 
 export const MISS_FLAVOR_REJECT = [
