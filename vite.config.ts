@@ -8,14 +8,15 @@ import pkg from './package.json' with { type: 'json' }
 function appVersion(): string {
   const git = (cmd: string) => {
     try {
-      return execSync(cmd, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+      return execSync(cmd, { stdio: ['ignore', 'pipe', 'ignore'], timeout: 30_000 }).toString().trim()
     } catch {
       return ''
     }
   }
   const [major, minor] = pkg.version.split('.')
   const hash = (process.env.CF_PAGES_COMMIT_SHA ?? git('git rev-parse HEAD')).slice(0, 7)
-  // Mělký klon (bez celé historie) by dal špatný počet commitů – pak jen hash.
+  // Cloudflare Pages klonuje bez historie – tu si dotáhneme, jinak by počet commitů nesedel (pak zůstane jen hash).
+  if (git('git rev-parse --is-shallow-repository') === 'true') git('git fetch --unshallow --quiet')
   const count = git('git rev-parse --is-shallow-repository') === 'false' ? git('git rev-list --count HEAD') : ''
   const version = count ? `${major}.${minor}.${count}` : `${major}.${minor}`
   return hash ? `version ${version} (commit ${hash})` : `version ${version}`
