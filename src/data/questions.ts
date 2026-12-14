@@ -265,4 +265,17 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Tennis for Two, OXO, Computer Space, Manic Miner, Jet Set Willy, Dizzy, Knight Lore, Bertie the Brain',
     },
   },
+  {
+    id: 'datovy-typ',
+    q: 'Napiš datový typ',
+    topic: 'jazyky',
+    t: {
+      10: 'int|integer, string|str|řetězec, bool|boolean, float',
+      15: 'NaN, proměnná|variable, třída|class, JSON, CSV',
+      30: 'double, char, array|pole, long, list|seznam, object|objekt, null',
+      60: 'byte, short, void, tuple, dict|dictionary|slovník, map, set, enum, struct, decimal, any, undefined, number, BigInt, bit, varchar',
+      85: 'union, pointer|ukazatel, unsigned, uint, i32, u8, f64, never, unknown, symbol, Option, Result, record, nil, None, Maybe, rune, usize',
+      100: 'nibble, qword, dword, Either, HList, Unit, Nothing, Void*|void pointer',
+    },
+  },
 ]
