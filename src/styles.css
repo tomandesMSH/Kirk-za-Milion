@@ -1001,3 +1001,91 @@ button:disabled {
   stroke: #4fc3f7;
   stroke-width: 2;
 }
+
+.you-line {
+  stroke: var(--amber);
+  stroke-width: 2;
+}
+
+.you-dot {
+  fill: var(--amber);
+}
+
+.you-label {
+  font-size: 10px;
+  font-weight: 800;
+  fill: var(--amber);
+  font-family: var(--mono);
+}
+
+.divelog .bar {
+  transform-origin: top;
+  animation: grow 0.6s ease-out both;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.rounds {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.round {
+  border-top: 1px solid var(--line);
+}
+
+.round-head {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  text-align: left;
+}
+
+.round-n {
+  font-family: var(--pixel);
+  color: var(--muted);
+  width: 16px;
+}
+
+.round-q {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.round-question {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.round-answer {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.round-share {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.round-pts {
+  font-family: var(--pixel);
+  font-size: 24px;
+}
+
+.round-all {
+  padding: 0 0 12px 28px;
+  font-size: 12px;
+}
