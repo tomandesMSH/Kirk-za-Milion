@@ -343,4 +343,17 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Shannon, Nat, Hartley|ban, Trit, Tryte, Qubit',
     },
   },
+  {
+    id: 'editor',
+    q: 'Napiš vývojové prostředí nebo textový editor',
+    topic: 'nastroje',
+    t: {
+      10: 'VS Code|visual studio code|vscode, Poznámkový blok|notepad, Visual Studio, IntelliJ IDEA|intellij',
+      15: 'Word|microsoft word, Excel, Malování|paint, ChatGPT, Papír, Google Docs',
+      30: 'Notepad++, Vim|vi, Eclipse, PyCharm, Android Studio, Xcode, Sublime Text|sublime, Atom, Nano, Cursor, NetBeans, WebStorm, Emacs',
+      60: 'Neovim|nvim, Rider, CLion, PhpStorm, GoLand, RubyMine, DataGrip, Brackets, Dreamweaver, Code::Blocks|codeblocks, Dev-C++|devc++, Jupyter|jupyter notebook, Spyder, RStudio, Zed, Fleet, Thonny, Arduino IDE, Replit, CodePen, Kate, Gedit, Geany, TextMate, BBEdit, Windsurf',
+      85: 'Turbo Pascal, Turbo C|borland c++, QBasic, Delphi, Lazarus, Kakoune, Helix, micro, joe, pico, mcedit, PSPad, UltraEdit, EditPlus, Komodo, Light Table, Nova, Pulsar, Lapce, BlueJ, Greenfoot, Qt Creator, KDevelop',
+      100: 'ed, TECO, QuickBASIC, Visual Basic 6|vb6, JBuilder, Acme, sam, WordStar, T602, Edlin',
+    },
+  },
 ]
