@@ -220,6 +220,8 @@ export const FACTS: DepthFact[] = [
   { at: 185, text: 'Node.js představil Ryan Dahl v roce 2009' },
   { at: 220, text: 'nejstarší web server: CERN httpd, 1990' },
   { at: 265, text: 'relační model popsal Edgar F. Codd v roce 1970' },
+  { at: 300, text: 'SQLite je nejspíš nejrozšířenější databáze světa' },
+  { at: 345, text: 'Unix vznikl v Bellových laboratořích kolem roku 1969' },
 ]
 
 export const MISS_FLAVOR_REJECT = [
