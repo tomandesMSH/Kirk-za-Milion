@@ -67,4 +67,31 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'tac, yes, cowsay, sl, fortune, rev, factor, shuf, nl, banner, lolcat, cmatrix',
     },
   },
+  {
+    id: 'prohlizec',
+    q: 'Napiš webový prohlížeč',
+    topic: 'web',
+    t: {
+      10: 'Chrome|google chrome, Firefox|mozilla firefox, Safari, Edge|microsoft edge',
+      15: 'Google, Bing, Yahoo, Seznam',
+      30: 'Opera, Brave, Internet Explorer|ie|explorer, Vivaldi',
+      60: 'Opera GX, Chromium, Tor Browser|tor, DuckDuckGo, Samsung Internet, Arc, Yandex Browser|yandex',
+      85: 'Netscape|netscape navigator, Mosaic|ncsa mosaic, Lynx, Waterfox, LibreWolf, Pale Moon, Midori, Konqueror, Epiphany|gnome web, Maxthon, SeaMonkey, Zen Browser|zen, Ladybird, UC Browser',
+      100: 'WorldWideWeb|nexus, w3m, Links, Dillo, Amaya, ELinks, NetSurf, qutebrowser',
+    },
+  },
+  {
+    id: 'http-kod',
+    q: 'Napiš HTTP stavový kód (číslem)',
+    topic: 'web',
+    num: true,
+    t: {
+      10: '404, 200, 500',
+      15: '420, 1337, 69, 666, 999',
+      30: '403, 401, 301, 502, 503, 400',
+      60: '302, 201, 204, 418, 429, 304, 504, 405, 409',
+      85: '100, 101, 202, 206, 307, 308, 410, 413, 415, 422, 451, 501, 505, 511',
+      100: '103, 207, 226, 402, 417, 425, 426, 508, 510, 102, 421, 423, 424, 428, 431',
+    },
+  },
 ]
