@@ -173,4 +173,30 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Zlato, Měď, Pájka|cín, Křemík, Šváb, Pavučina',
     },
   },
+  {
+    id: 'socialni-sit',
+    q: 'Napiš sociální síť',
+    topic: 'web',
+    t: {
+      10: 'Facebook|fb, Instagram|ig, TikTok, X|twitter, YouTube|yt',
+      15: 'Tinder, Google, Wikipedie|wikipedia, E-mail|email',
+      30: 'Snapchat, LinkedIn, Reddit, Pinterest, Discord, WhatsApp, Threads',
+      60: 'Twitch, Tumblr, Telegram, BeReal, Mastodon, Bluesky, VK|vkontakte, WeChat, Quora, Messenger, Signal, Viber',
+      85: 'MySpace, Lidé.cz|lide.cz|lidé, Spolužáci.cz|spoluzaci, Libimseti.cz|libimseti, Google+|google plus, Vine, Periscope, ICQ, Xchat|xchat.cz, Weibo, Clubhouse, Flickr, DeviantArt, Goodreads, Letterboxd, Strava, Line, Kik, Badoo, Orkut',
+      100: 'Pokec|pokec.sk, Friendster, Bebo, Yik Yak, Path, Ello, Diaspora, Ask.fm, Omegle, Hi5',
+    },
+  },
+  {
+    id: 'git',
+    q: 'Napiš příkaz Gitu (bez slova git)',
+    topic: 'nastroje',
+    t: {
+      10: 'commit, push, pull, clone, add, status',
+      15: 'push --force|push -f, commit --amend, reset --hard, yolo',
+      30: 'merge, checkout, branch, init, log, fetch, diff, stash, rebase, reset, switch',
+      60: 'cherry-pick, revert, tag, remote, restore, show, blame, config, rm, mv, help',
+      85: 'bisect, reflog, worktree, submodule, clean, gc, archive, shortlog, describe, grep, notes, am, apply, format-patch, rerere, sparse-checkout, fsck, prune, ls-files',
+      100: 'filter-branch, filter-repo, request-pull, instaweb, bundle, fast-import, whatchanged, maintenance, range-diff, mergetool, citool, hash-object, cat-file, update-index',
+    },
+  },
 ]
