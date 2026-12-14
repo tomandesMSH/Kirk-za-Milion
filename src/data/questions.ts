@@ -41,4 +41,17 @@ export interface QuestionDef {
 }
 
 export const QUESTIONS: QuestionDef[] = [
+  {
+    id: 'jazyk',
+    q: 'Napiš programovací jazyk',
+    topic: 'jazyky',
+    t: {
+      10: 'Python|py, JavaScript|js, Java, C++|cpp, C#|csharp|c sharp, C, PHP',
+      15: 'HTML, CSS, Markdown|md, JSON, YAML, XML, Excel',
+      30: 'TypeScript|ts, Go|golang, Rust, Kotlin, Swift, Ruby, SQL',
+      60: 'Scala, Haskell, Lua, Perl, Dart, R, Pascal, Delphi, Assembler|assembly|asm, Bash, MATLAB, Visual Basic|vb|vba, Objective-C|objc, Fortran, COBOL',
+      85: 'Elixir, Erlang, Clojure, F#|fsharp, OCaml, Lisp|common lisp, Scheme, Prolog, Julia, Zig, Nim, Crystal, Groovy, Smalltalk, Ada, Racket, Elm, Solidity, Tcl',
+      100: 'Brainfuck, Whitespace, Malbolge, Befunge, LOLCODE, Piet, Shakespeare, INTERCAL, APL, Forth, Simula, ALGOL, Karel',
+    },
+  },
 ]
