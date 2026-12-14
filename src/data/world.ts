@@ -116,6 +116,30 @@ export interface Layer {
 }
 
 export const LAYERS: Layer[] = [
+  {
+    id: 'ui',
+    name: 'UI',
+    from: 0,
+    color: '#34558e',
+    ink: '#a9c4ff',
+    words: ['[ OK ]', '[ Zrušit ]', '▣', '☐ zapamatovat', '×', '⤢', 'Načítám…', '⌕ hledat', '≡'],
+  },
+  {
+    id: 'frontend',
+    name: 'Frontend',
+    from: 40,
+    color: '#2b467a',
+    ink: '#8fb2ff',
+    words: ['<div>', '</div>', '<p>', '{ }', 'display: flex', 'onClick', 'useState()', '#fff', 'margin: 0 auto', '<span>', 'z-index: 9999'],
+  },
+  {
+    id: 'api',
+    name: 'API',
+    from: 100,
+    color: '#223c69',
+    ink: '#7da3f0',
+    words: ['GET /', 'POST /login', '200 OK', '{ "id": 1 }', 'Bearer …', '?q=', '404', 'fetch()', 'Content-Type', '429'],
+  },
 ]
 
 export function layerAt(points: number): Layer {
