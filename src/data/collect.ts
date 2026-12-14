@@ -144,6 +144,46 @@ export const AVATARS: Avatar[] = [
       ],
     },
   },
+  {
+    id: 'mainframe',
+    name: 'Mainframe',
+    streak: 75,
+    line: 'Pamatuje děrné štítky a pořád běží.',
+    sprite: {
+      palette: { A: '#a7b3c6', K: '#1b2333', W: '#e9eef7', G: '#39ff88', R: '#ff4d5e', D: '#5c677d' },
+      rows: [
+        'AAAAAAAAAA',
+        'AKKKAAKKKA',
+        'AKWKAAKWKA',
+        'AKKKAAKKKA',
+        'AAAAAAAAAA',
+        'AGDRDGDRDA',
+        'AAAAAAAAAA',
+        'ADADADADAA',
+        'AAAAAAAAAA',
+      ],
+    },
+  },
+  {
+    id: 'qubit',
+    name: 'Qubit',
+    streak: 150,
+    line: 'Je zároveň na povrchu i na dně. Dokud se nepodíváš.',
+    sprite: {
+      palette: { P: '#c58cff', Y: '#ffb000' },
+      rows: [
+        '...PPPP...',
+        '..P....P..',
+        '.P...Y..P.',
+        'P...YY...P',
+        'P..Y.Y...P',
+        'P....Y...P',
+        '.P...Y..P.',
+        '..P....P..',
+        '...PPPP...',
+      ],
+    },
+  },
 ]
 
 function bug(color: string, eye = '#ffffff'): Sprite {
