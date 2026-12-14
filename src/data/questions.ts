@@ -408,4 +408,30 @@ export const QUESTIONS: QuestionDef[] = [
       100: '.cs, .yu, .dd, .zr, .an, .bv, .sj, .gb, .um, .tp, .onion, .local, .localhost, .test, .example, .invalid, .internal',
     },
   },
+  {
+    id: 'ai',
+    q: 'Napiš AI asistenta, model nebo nástroj',
+    topic: 'lide',
+    t: {
+      10: 'ChatGPT|chat gpt|gpt, Gemini|google gemini|bard, Copilot|github copilot|microsoft copilot, Claude',
+      15: 'Google, Wikipedie|wikipedia, Kalkulačka|calculator, Excel, Skynet|terminátor, HAL 9000|hal, JARVIS',
+      30: 'Midjourney, DALL-E|dalle|dall·e, Grok, Llama, Mistral|le chat, Perplexity, DeepSeek, GPT-4|gpt4, Siri, Alexa, Stable Diffusion, Cursor, Sora',
+      60: 'Notion AI, Character.AI|character ai, Runway, ElevenLabs, Suno, Whisper, Ollama, Hugging Face, Qwen, Phi, Gemma, Claude Code, Codex, Adobe Firefly|firefly, Leonardo, Pi, Jasper, Grammarly, DeepL, Google Assistant, Cortana, Bixby, IBM Watson|watson, AlphaGo, AlphaFold',
+      85: 'Falcon, BLOOM, GPT-2, GPT-3, BERT, T5, PaLM, LaMDA, Chinchilla, Gopher, Sydney, Tay, AlphaZero, AlphaStar, OpenAI Five, Deep Blue, Kimi, Command R|cohere, Vicuna, Alpaca, Udio, Pika, Kling, Flux, Imagen, Veo, Gato, Galactica, Tabnine, Kite',
+      100: 'ELIZA, PARRY, SHRDLU, A.L.I.C.E.|alice, Jabberwacky, Cleverbot, SmarterChild, Pepík|sponka|clippy, Racter, Dr. Sbaitso, Akinator, XiaoIce',
+    },
+  },
+  {
+    id: 'klavesa',
+    q: 'Napiš klávesu na klávesnici',
+    topic: 'hardware',
+    t: {
+      10: 'Enter, Mezerník|space|spacebar, Esc|escape, Shift, Ctrl|control, Alt, Backspace, Tab',
+      15: 'Any key|libovolná klávesa, Tlačítko myši|myš, Reset, Vypínač|power button',
+      30: 'Caps Lock|capslock, Delete|del, Windows|win|super, F1, F5, F12, Šipka|šipky|arrow, Home, End, Fn, Insert|ins, AltGr|alt gr, Num Lock|numlock, Print Screen|prtsc|printscreen|prt sc, Page Up|pgup, Page Down|pgdn',
+      60: 'Scroll Lock|scrolllock, Pause|break|pause break, Kontextové menu|menu|context menu, Cmd|command|⌘, Option, Return, Ztlumit|mute, Hlasitost|volume, Play|play pause, Sleep, Eject',
+      85: 'F13, F24, SysRq|sys rq, Compose, Hyper, Meta, Copilot klávesa|copilot, Help, Kana, Henkan, Muhenkan, Fn Lock, Kalkulačka|calculator',
+      100: 'Rubout, Symbol Shift, Turbo, Repeat, Lisp',
+    },
+  },
 ]
