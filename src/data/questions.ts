@@ -252,4 +252,17 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'TLA, DRY, BBS, MUD, NaN, RMS',
     },
   },
+  {
+    id: 'hra-90s',
+    q: 'Napiš počítačovou hru, která vyšla před rokem 2000',
+    topic: 'kultura',
+    t: {
+      10: 'Doom, Tetris, Pac-Man|pacman, Super Mario Bros.|super mario|mario, Hledání min|minesweeper|miny, Solitaire|solitér|pasiáns',
+      15: 'The Sims|sims, Mafia, Minecraft, Deus Ex, Diablo II|diablo 2, Half-Life 2',
+      30: 'Quake, Half-Life, StarCraft, Diablo, Age of Empires|aoe, Pong, Space Invaders, Prince of Persia, Wolfenstein 3D|wolfenstein, Duke Nukem 3D|duke nukem, Warcraft, Heroes of Might and Magic|heroes, Command & Conquer|command and conquer|c&c, Pokémon|pokemon, The Legend of Zelda|zelda, Fallout, Tomb Raider, Snake|had, Lemmings, GTA|grand theft auto, Counter-Strike|cs',
+      60: 'Dune II|dune 2, Civilization|civ, SimCity, The Secret of Monkey Island|monkey island, Myst, Unreal, Baldur’s Gate|baldurs gate, Commandos, RollerCoaster Tycoon, Theme Hospital, Dungeon Keeper, The Settlers|settlers, Transport Tycoon, Worms, Carmageddon, Need for Speed|nfs, FIFA, GoldenEye 007|goldeneye, Metal Gear Solid, Final Fantasy VII|ff7, Resident Evil, Silent Hill, Crash Bandicoot, Spyro, Sonic, Street Fighter II|street fighter, Mortal Kombat, Donkey Kong, Asteroids, Space Quest, King’s Quest|kings quest, Leisure Suit Larry|larry, System Shock, Thief',
+      85: 'Hidden & Dangerous|hidden and dangerous, Polda, Dračí historie, Tajemství Oslího ostrova, 7 dní a 7 nocí, Fish Fillets, Elite, Lode Runner, Pitfall, Zork, Rogue, Colossal Cave Adventure|adventure, Spacewar!|spacewar, Another World, Flashback, Stunts, Master of Orion, UFO: Enemy Unknown|x-com|xcom, Syndicate, Grim Fandango, Day of the Tentacle, Full Throttle, Sam & Max, Fallout 2, Jagged Alliance, Little Big Adventure, Earthworm Jim, Chip’s Challenge, SkiFree, 3D Pinball|space cadet|pinball, Planescape: Torment|planescape',
+      100: 'Tennis for Two, OXO, Computer Space, Manic Miner, Jet Set Willy, Dizzy, Knight Lore, Bertie the Brain',
+    },
+  },
 ]
