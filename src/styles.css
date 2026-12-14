@@ -1674,3 +1674,12 @@ button:disabled {
   gap: 8px;
   flex-shrink: 0;
 }
+
+/* Turnstile – zobrazí se jen, když Cloudflare chce interakci */
+.captcha-box {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 50;
+}

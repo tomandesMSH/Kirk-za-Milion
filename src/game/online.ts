@@ -9,6 +9,79 @@ const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 export const sb: SupabaseClient | null =
   URL && KEY ? createClient(URL, KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } }) : null
 
+const TURNSTILE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined
+
+// ---------------------------------------------------------------------------
+// Cloudflare Turnstile (CAPTCHA pro přihlášení). Widget se ukáže jen tehdy,
+// když Cloudflare chce interakci; jinak proběhne neviditelně.
+// ---------------------------------------------------------------------------
+
+interface TurnstileApi {
+  render: (el: HTMLElement, opts: Record<string, unknown>) => string
+  remove: (id: string) => void
+}
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi
+  }
+}
+
+let tsScript: Promise<TurnstileApi> | null = null
+function loadTurnstile(): Promise<TurnstileApi> {
+  if (tsScript) return tsScript
+  tsScript = new Promise((resolve, reject) => {
+    const s = document.createElement('script')
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    s.async = true
+    s.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile')))
+    s.onerror = () => {
+      tsScript = null
+      reject(new Error('Turnstile se nenačetl'))
+    }
+    document.head.appendChild(s)
+  })
+  return tsScript
+}
+
+/** Jednorázový token pro Supabase Auth, nebo undefined, když Turnstile není nastavený. */
+async function captchaToken(): Promise<string | undefined> {
+  if (!TURNSTILE_KEY) return undefined
+  const ts = await loadTurnstile()
+  const box = document.createElement('div')
+  box.className = 'captcha-box'
+  document.body.appendChild(box)
+  return new Promise((resolve, reject) => {
+    let id = ''
+    const done = (fn: () => void) => {
+      fn()
+      setTimeout(() => {
+        try {
+          ts.remove(id)
+        } catch {
+          /* už pryč */
+        }
+        box.remove()
+      }, 0)
+    }
+    id = ts.render(box, {
+      sitekey: TURNSTILE_KEY,
+      appearance: 'interaction-only',
+      language: 'cs',
+      theme: 'dark',
+      callback: (token: string) => done(() => resolve(token)),
+      'error-callback': () => done(() => reject(new Error('Ověření Turnstile selhalo'))),
+      'expired-callback': () => done(() => reject(new Error('Ověření Turnstile vypršelo'))),
+    })
+  })
+}
+
+async function signInAnon() {
+  if (!sb) return null
+  const res = await sb.auth.signInAnonymously({ options: { captchaToken: await captchaToken() } })
+  if (res.error) console.warn('[online] anonymní přihlášení selhalo', res.error.message)
+  return res.data.session
+}
+
 /** Od kolika hráčů věříme skutečným číslům místo odhadu. */
 export const MIN_PLAYERS = 20
 
@@ -68,10 +141,7 @@ export function startOnline(): Promise<void> {
     // Návrat z odkazu v e-mailu (PKCE ?code=…): supabase si ho zpracuje sám, my jen uklidíme adresu.
     const { data } = await sb.auth.getSession()
     let session = data.session
-    if (!session) {
-      const res = await sb.auth.signInAnonymously()
-      session = res.data.session
-    }
+    if (!session) session = await signInAnon()
     if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + location.hash)
     await applySession(session)
     subscribe(schedulePush)
@@ -116,7 +186,10 @@ export async function linkEmail(email: string) {
 /** Přihlášení na jiném zařízení odkazem v e-mailu. */
 export async function signInEmail(email: string) {
   if (!sb) throw new Error('offline')
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirect() } })
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: redirect(), captchaToken: await captchaToken() },
+  })
   if (error) throw error
 }
 
@@ -124,8 +197,7 @@ export async function signOut() {
   if (!sb) return
   await pushSave()
   await sb.auth.signOut()
-  const res = await sb.auth.signInAnonymously()
-  await applySession(res.data.session)
+  await applySession(await signInAnon())
 }
 
 export async function setNickname(nickname: string) {
