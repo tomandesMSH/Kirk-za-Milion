@@ -434,4 +434,30 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Rubout, Symbol Shift, Turbo, Repeat, Lisp',
     },
   },
+  {
+    id: 'css-barva',
+    q: 'Napiš barvu, kterou CSS zná jménem (anglicky)',
+    topic: 'web',
+    t: {
+      10: 'red, blue, green, black, white, yellow',
+      15: '#fff|#ffffff, #000|#000000, rgb, červená, modrá, zelená, černá, bílá',
+      30: 'orange, purple, pink, gray|grey, brown, cyan, magenta, violet, transparent, silver, gold',
+      60: 'navy, teal, lime, maroon, olive, aqua, fuchsia, coral, salmon, crimson, indigo, turquoise, beige, khaki, tomato, orchid, plum, tan, ivory, lavender, chocolate, azure, lightblue, darkblue, skyblue, hotpink, deeppink, darkgreen, lightgreen, darkred',
+      85: 'papayawhip, peachpuff, moccasin, gainsboro, thistle, cornsilk, lemonchiffon, mistyrose, blanchedalmond, burlywood, cadetblue, chartreuse, firebrick, goldenrod, honeydew, mintcream, oldlace, palegoldenrod, peru, rosybrown, sienna, seashell, slategray, snow, wheat, whitesmoke, aliceblue, antiquewhite, darkkhaki, lawngreen, linen, navajowhite, powderblue, darkorchid, dodgerblue, springgreen, steelblue, royalblue, midnightblue, forestgreen, seagreen, darkslategray',
+      100: 'rebeccapurple, currentcolor, canvastext, buttonface, highlight, graytext, linktext, visitedtext',
+    },
+  },
+  {
+    id: 'devops',
+    q: 'Napiš nástroj, který používají DevOps',
+    topic: 'nastroje',
+    t: {
+      10: 'Docker, Kubernetes|k8s, Git, Jenkins, GitHub Actions',
+      15: 'Káva|kafe|coffee, Stack Overflow, ChatGPT, Restart|restartovat, Ctrl+C',
+      30: 'GitLab|gitlab ci, Terraform, Ansible, AWS, Azure DevOps, Grafana, Prometheus, Helm, Nginx, Bash, Jira, CircleCI, Travis CI|travis, Argo CD|argocd|argo, Puppet, Chef, Vagrant, Podman',
+      60: 'Kibana, Elasticsearch, ELK, Logstash, Datadog, New Relic, Sentry, Zabbix, Nagios, Consul, Vault, Packer, Nomad, Pulumi, Istio, Linkerd, Traefik, HAProxy, OpenShift, Rancher, k3s, minikube, kind, Docker Compose|compose, Harbor, Nexus, Artifactory, SonarQube|sonar, TeamCity, Bamboo, Octopus Deploy|octopus, Spinnaker, Flux, Kustomize, Loki, Jaeger, OpenTelemetry|otel, Fluentd, Splunk, PagerDuty, Opsgenie',
+      85: 'SaltStack|salt, CFEngine, Juju, Mesos, Docker Swarm|swarm, Buildah, Kaniko, containerd, CRI-O, runc, Cilium, Calico, Flannel, etcd, CoreDNS, Envoy, Crossplane, Backstage, Tekton, Drone, Woodpecker, Concourse, Buildkite, Dagger, Earthly, Bazel, Nix, Chaos Monkey, k9s, Lens, Velero, cert-manager, Karpenter, Atlantis, Terragrunt, OpenTofu',
+      100: 'Hudson, CruiseControl, Capistrano, Fabric, make|makefile, cron, Cobbler',
+    },
+  },
 ]
