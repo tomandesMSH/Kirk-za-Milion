@@ -120,4 +120,31 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Doom, BusyBox, Pi-hole, ImageMagick, Gitea, Forgejo, coreutils, NetHack, OpenTTD, 0 A.D., SuperTuxKart',
     },
   },
+  {
+    id: 'zkratky',
+    q: 'Napiš klávesovou zkratku',
+    topic: 'nastroje',
+    keys: true,
+    t: {
+      10: 'Ctrl+C|control+c, Ctrl+V|control+v, Ctrl+Z|control+z, Alt+F4, Ctrl+S|control+s',
+      15: 'Esc|escape, Enter, Space|mezerník, F1, F5',
+      30: 'Ctrl+A, Ctrl+X, Ctrl+Alt+Del|ctrl+alt+delete, Alt+Tab, Ctrl+F, Ctrl+P, Ctrl+Y, Win+D, Ctrl+T, Ctrl+W',
+      60: 'Ctrl+Shift+T, Ctrl+Shift+Esc, Win+L, Win+Shift+S, Ctrl+R, Ctrl+N, Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Home, Ctrl+End, Win+E, Win+R, Ctrl+Shift+N, Ctrl+Shift+I, Ctrl+L, Cmd+C, Cmd+V, Cmd+Q',
+      85: 'Ctrl+Shift+V, Win+V, Win+., Ctrl+D, Ctrl+K, Ctrl+/, Ctrl+Shift+P, Alt+Shift, Shift+Del|shift+delete, Ctrl+Backspace, Win+Tab, Ctrl+Shift+Del, Ctrl+H, Ctrl+J, Alt+Enter, Ctrl+Alt+T, Cmd+Space',
+      100: ':wq|esc :wq, :q!, Ctrl+Alt+Shift+Win+L, Ctrl+Shift+Win+B|win+ctrl+shift+b, Ctrl+Alt+Backspace, Alt+SysRq+REISUB|reisub, Alt+PrintScreen',
+    },
+  },
+  {
+    id: 'os',
+    q: 'Napiš operační systém',
+    topic: 'systemy',
+    t: {
+      10: 'Windows, Linux, macOS|mac os|osx|os x|mac, Android, iOS',
+      15: 'BIOS, UEFI, Emacs, Shell',
+      30: 'Ubuntu, ChromeOS|chrome os, Debian, Fedora, Linux Mint|mint, Windows XP|xp, Windows 7, Windows 10, Windows 11, Arch Linux|arch, Kali Linux|kali, MS-DOS|dos',
+      60: 'Unix, FreeBSD, Red Hat|rhel, CentOS, Manjaro, openSUSE|suse, Gentoo, HarmonyOS, iPadOS, watchOS, Windows Vista|vista, Windows 95, Windows 98, Pop!_OS|popos, Raspberry Pi OS|raspbian, Solaris, Symbian, elementary OS',
+      85: 'OpenBSD, NetBSD, Haiku, BeOS, AmigaOS, OS/2, ReactOS, Plan 9, Alpine, NixOS, Slackware, Tails, Qubes OS|qubes, QNX, Zorin OS|zorin, Windows ME, Windows 2000, Windows NT, tvOS, Tizen, KaiOS, Sailfish OS|sailfish, webOS, BlackBerry OS, Minix, z/OS, AIX, HP-UX',
+      100: 'TempleOS, SerenityOS, Redox, KolibriOS, MenuetOS, Inferno, FreeDOS, RISC OS, Multics, CP/M, GEOS, Fuchsia, Hannah Montana Linux',
+    },
+  },
 ]
