@@ -227,6 +227,9 @@ export const FACTS: DepthFact[] = [
   { at: 462, text: 'kernel panic je unixová modrá obrazovka smrti' },
   { at: 505, text: 'v roce 1947 našli v počítači Mark II skutečnou můru – „bug“' },
   { at: 540, text: 'boot sektor PC se nahrává na adresu 0x7C00' },
+  { at: 588, text: 'Intel 4004 z roku 1971 měl asi 2 300 tranzistorů' },
+  { at: 620, text: 'ENIAC (1945) vážil kolem 27 tun' },
+  { at: 662, text: 'tranzistor vynalezli v Bellových laboratořích v roce 1947' },
 ]
 
 export const MISS_FLAVOR_REJECT = [
