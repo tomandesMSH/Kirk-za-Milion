@@ -278,4 +278,30 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'nibble, qword, dword, Either, HList, Unit, Nothing, Void*|void pointer',
     },
   },
+  {
+    id: 'notebook',
+    q: 'Napiš značku notebooků nebo počítačů',
+    topic: 'hardware',
+    t: {
+      10: 'Lenovo, HP|hewlett-packard, Dell, Asus, Apple|macbook, Acer',
+      15: 'Intel, AMD, Nvidia, Windows',
+      30: 'MSI, Microsoft|surface, Samsung, Toshiba, Razer, Huawei, Xiaomi, Sony|vaio, ThinkPad',
+      60: 'Alienware, Gigabyte|aorus, Fujitsu, LG, Medion, Framework, Chuwi, Honor, Packard Bell, Compaq, IBM, Panasonic|toughbook, Getac, System76',
+      85: 'Gateway, eMachines, Commodore, Atari, Sinclair, Amstrad, Olivetti, Siemens Nixdorf, Clevo, Tuxedo, Purism, Pine64|pinebook, Wortmann|terra, Schenker',
+      100: 'Osborne, Kaypro, Epson, GRiD|grid compass, Psion, Tandy, Didaktik',
+    },
+  },
+  {
+    id: 'osobnost',
+    q: 'Napiš slavnou osobnost z IT (stačí příjmení)',
+    topic: 'lide',
+    t: {
+      10: 'Bill Gates|gates, Steve Jobs|jobs, Elon Musk|musk, Mark Zuckerberg|zuckerberg',
+      15: 'Tony Stark|iron man, Neo, Elliot Alderson|mr. robot, Sheldon Cooper|sheldon, Moss, Dilbert',
+      30: 'Linus Torvalds|torvalds|linus, Steve Wozniak|wozniak|woz, Jeff Bezos|bezos, Alan Turing|turing, Larry Page|page, Sergey Brin|brin, Tim Cook|cook, Sam Altman|altman, Jensen Huang|huang, Satya Nadella|nadella, Ada Lovelace|lovelace',
+      60: 'Tim Berners-Lee|berners-lee|berners lee, Dennis Ritchie|ritchie, Ken Thompson|thompson, Grace Hopper|hopper, Richard Stallman|stallman, John Carmack|carmack, Guido van Rossum|van rossum|guido, Bjarne Stroustrup|stroustrup, James Gosling|gosling, Charles Babbage|babbage, John von Neumann|von neumann|neumann, Edward Snowden|snowden, Paul Allen|allen, Steve Ballmer|ballmer, Gabe Newell|newell|gaben, Sundar Pichai|pichai, Jack Dorsey|dorsey, Larry Ellison|ellison, Michael Dell, Pavel Durov|durov, Vitalik Buterin|buterin, Satoshi Nakamoto|nakamoto|satoshi, Margaret Hamilton|hamilton, Konrad Zuse|zuse, Demis Hassabis|hassabis, Geoffrey Hinton|hinton',
+      85: 'Brendan Eich|eich, Rasmus Lerdorf|lerdorf, Yukihiro Matsumoto|matsumoto|matz, Anders Hejlsberg|hejlsberg, Donald Knuth|knuth, Edsger Dijkstra|dijkstra, Claude Shannon|shannon, John McCarthy|mccarthy, Alan Kay|kay, Douglas Engelbart|engelbart, Vint Cerf|cerf, Kent Beck|beck, Martin Fowler|fowler, Robert C. Martin|uncle bob, Gordon Moore|moore, Robert Noyce|noyce, Seymour Cray|cray, Jack Kilby|kilby, Hedy Lamarr|lamarr, Kevin Mitnick|mitnick, John McAfee|mcafee, Larry Wall|wall, Rob Pike|pike, Dan Abramov|abramov, Evan You, Ryan Dahl|dahl, David Heinemeier Hansson|dhh, Jimmy Wales|wales, Aaron Swartz|swartz',
+      100: 'Antonín Svoboda|svoboda, Eduard Kučera|kučera, Pavel Baudiš|baudiš, Ivo Lukačovič|lukačovič, Oliver Dlouhý|dlouhý, Josef Průša|průša, Marek Rosa, Daniel Vávra|vávra, Terry A. Davis|terry davis, Tommy Flowers|flowers, Gunpei Yokoi|yokoi, Niklaus Wirth|wirth, Edgar F. Codd|codd, Barbara Liskov|liskov, Radia Perlman|perlman',
+    },
+  },
 ]
