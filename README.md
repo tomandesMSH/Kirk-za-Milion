@@ -11,6 +11,7 @@ npm install
 npm run dev          # vývojový server
 npm run build        # produkční build do dist/
 npm run data:sync    # převzetí otázek ze soukromého repozitáře se slovníky (viz níže)
+npm test             # testy (normalizace, rozpis, slovníky, serverové funkce nad PGlite)
 ```
 
 ## Co hra umí
@@ -55,6 +56,8 @@ Po změně otázek:
 2. spusť `npm run data:sync` – zkontroluje slovníky, přepíše `src/data/questions.ts` a `src/data/schedule.json` a do datového repozitáře zapíše `seed.sql`,
 3. `seed.sql` spusť v SQL Editoru Supabase a pak commitni oba repozitáře.
 
+Odpovědi nahlášené hráči jde na `#/admin` rovnou přidat do slovníku (nová odpověď, nebo jiný zápis existující). Platí hned, ale příští seed by je smazal, takže je převezmi do datového repozitáře: na `#/admin` dej **Stáhnout přírůstky**, ulož soubor jako `additions.json` do `../Kirk-za-Milion-data/`, spusť `npm run data:sync` a commitni datový repozitář. Přírůstky se připojí ke slovníkům; co už tam je, se přeskočí. Admin stránka ukazuje i kvalitu otázek: kolik kol skončilo bez odpovědi, skutečné podíly odpovědí proti odhadu a nejčastější netrefené vstupy.
+
 Rozpis (`src/data/schedule.json`) je pevný: uplynulé dny, dnešek a zítřek se nikdy nemění, nové otázky se dostanou jen do budoucích dní. Nikdy nepoužité otázky jdou v rozpisu první.
 
 ## Struktura
@@ -65,5 +68,6 @@ Rozpis (`src/data/schedule.json`) je pevný: uplynulé dny, dnešek a zítřek s
 - `src/data/collect.ts` – sondy a tvorové (pixel sprity)
 - `src/game/` – normalizace odpovědí, denní rozpis, odhad statistik, úložiště, profil, zvuk, `online.ts` (Supabase)
 - `supabase/` – migrace databáze
-- `scripts/data-sync.ts` – převezme otázky ze soukromého repozitáře, rozpis a seed
+- `scripts/data-sync.ts` – převezme otázky ze soukromého repozitáře, rozpis a seed (logika v `scripts/data-lib.ts`)
+- `tests/` – testovací sada otázek a testy serverových funkcí; GitHub Actions (`.github/workflows/ci.yml`) pouští build a testy u každého pushe. Cloudflare nasazuje nezávisle, CI je jen upozornění.
 - `src/components/` – scéna (canvas), obrazovky

@@ -445,3 +445,49 @@ export async function adminResolve(table: 'reports' | 'suggestions', ids: number
   const { error } = await sb.from(table).update({ status }).in('id', ids)
   if (error) throw error
 }
+
+/** Přidá odpověď do slovníku (nová odpověď v úrovni, nebo alias k existující) a označí hlášení. */
+export async function adminAddAnswer(q: QuestionDef, text: string, tier: number, aliasOf: string | null, reportIds: number[]) {
+  if (!sb) throw new Error('Server není dostupný.')
+  const key = normalize(text, q)
+  if (!key) throw new Error('Z odpovědi po úpravě nic nezbylo.')
+  const { error } = await sb.rpc('admin_add_answer', {
+    p_qid: q.id,
+    p_text: text.trim(),
+    p_key: key,
+    p_tier: tier,
+    p_alias_of: aliasOf,
+    p_report_ids: reportIds,
+  })
+  if (error) throw new Error(error.message)
+  // Slovník otázky načteme znovu, ať je nová odpověď hned vidět.
+  const next = { ...online.answers }
+  delete next[q.id]
+  failedAnswers.delete(q.id)
+  set({ answers: next })
+  loadAnswers([q.id])
+}
+
+export async function adminAdditions(): Promise<unknown[]> {
+  if (!sb) return []
+  const { data, error } = await sb.rpc('admin_additions')
+  if (error) throw new Error(error.message)
+  return (data ?? []) as unknown[]
+}
+
+export interface QuestionStat {
+  qid: string
+  question: string | null
+  plays: number
+  missed: number
+  tiers: Record<string, number>
+  top: { c: string; t: number | null; e: number | null; n: number }[]
+  misses: { k: string; n: number }[]
+}
+
+export async function adminQuestionStats(): Promise<QuestionStat[]> {
+  if (!sb) return []
+  const { data, error } = await sb.rpc('admin_question_stats')
+  if (error) throw new Error(error.message)
+  return (data ?? []) as QuestionStat[]
+}

@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import pkg from './package.json'
+import pkg from './package.json' with { type: 'json' }
 
 // Verze v rohu obrazovky: „version 0.1.110 (commit abc1234)“ – major.minor z package.json + počet commitů,
 // takže se mění s každým commitem.

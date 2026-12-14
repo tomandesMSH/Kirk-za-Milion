@@ -60,7 +60,7 @@ button:disabled {
   position: relative;
   z-index: 1;
   min-height: 100vh;
-  padding: 64px 16px 48px;
+  padding: calc(64px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
 }
@@ -242,7 +242,7 @@ button:disabled {
   z-index: 10;
   display: flex;
   justify-content: space-between;
-  padding: 12px;
+  padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left));
   pointer-events: none;
 }
 
@@ -1673,6 +1673,89 @@ button:disabled {
   display: flex;
   gap: 8px;
   flex-shrink: 0;
+}
+
+.admin-list li {
+  flex-wrap: wrap;
+}
+
+.admin-add {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+
+.admin-add input,
+.admin-add select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text, #e6ecff);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  min-width: 0;
+}
+
+.admin-add input {
+  flex: 1 1 160px;
+}
+
+.admin-err {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.admin-quality {
+  display: block !important;
+}
+
+.admin-quality-head {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-quality-body {
+  padding-top: 8px;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin: 8px 0;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-table th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.admin-table td:nth-child(n + 2),
+.admin-table th:nth-child(n + 2) {
+  text-align: right;
+}
+
+.admin-table tr.warn td {
+  color: var(--amber, #ffb000);
 }
 
 /* Turnstile – zobrazí se jen, když Cloudflare chce interakci */
