@@ -118,6 +118,16 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------
+-- Oprávnění: jen to, co klient opravdu potřebuje (nespoléháme na automatické granty)
+-- Anonymní hráči ze signInAnonymously mají roli authenticated, role anon nedostane nic.
+-- ---------------------------------------------------------------------------
+
+revoke all on all tables in schema public from anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.games, public.plays, public.admins to authenticated;
+grant select, insert, update on public.reports, public.suggestions, public.ratings, public.saves to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- RLS
 -- ---------------------------------------------------------------------------
 
