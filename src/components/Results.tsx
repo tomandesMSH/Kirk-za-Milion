@@ -4,10 +4,9 @@ import { CREATURES } from '../data/collect'
 import { QUESTIONS } from '../data/questions'
 import { SCORING_TIERS, TIERS, layerAt, type Tier } from '../data/world'
 import { dayNumber, formatCountdown, msToMidnight } from '../game/daily'
-import { dictionary } from '../game/match'
 import { logbook } from '../game/profile'
 import { answerShare, distribution, formatShare, percentileBelow, type Distribution } from '../game/stats'
-import { MIN_PLAYERS, flushPending, loadDayStats, loadHistogram, realShare, useOnline } from '../game/online'
+import { MIN_PLAYERS, flushPending, loadAnswers, loadDayStats, loadHistogram, realShare, useOnline } from '../game/online'
 import { currentStreak, total, update, useStore } from '../game/storage'
 import { go, unlimitedPath } from '../nav'
 import { BellCurve, DiveLog } from './charts'
@@ -41,7 +40,12 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
   const hist = serverDay ? net.histograms[serverDay] : undefined
   const dayStats = serverDay ? net.stats[serverDay] : undefined
   const real = !!hist && hist.players >= MIN_PLAYERS
-  const estimate = useMemo(() => (g ? distribution(g.mode === 'unlimited' ? g.id : 'den-' + g.day, qs) : null), [g, qs])
+  // Slovníky dohraných otázek (u dnešní hry je server pustí až po jejím odeslání).
+  useEffect(() => {
+    if (g?.finishedAt) loadAnswers(g.qids)
+  }, [g?.finishedAt, g?.qids, g?.synced, net.session])
+  const lists = useMemo(() => qs.map((q) => net.answers[q.id]), [qs, net.answers])
+  const estimate = useMemo(() => (g ? distribution(g.mode === 'unlimited' ? g.id : 'den-' + g.day, lists) : null), [g, lists])
   const dist = useMemo<Distribution | null>(() => (real && hist ? fromHistogram(hist.bins) : estimate), [real, hist, estimate])
 
   if (!g || !g.finishedAt) {
@@ -139,8 +143,8 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
           {g.rounds.map((r, i) => {
             const q = qById.get(r.qid)
             if (!q) return null
-            const d = dictionary(q)
-            const mine = r.canonical ? d.answers.find((a) => a.canonical === r.canonical) : undefined
+            const list = net.answers[q.id]
+            const mine = r.canonical ? list?.find((a) => a.canonical === r.canonical) : undefined
             const isOpen = open === i
             return (
               <li key={i} className={'round' + (isOpen ? ' open' : '')}>
@@ -151,26 +155,27 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
                     <span className="round-answer">{r.canonical ?? (r.input || '—')}</span>
                     {mine && (() => {
                       const rs = realShare(dayStats, q.id, mine.canonical)
-                      return <span className="round-share">totéž {rs !== null ? formatShare(rs) : `~${formatShare(answerShare(q, mine))}`} hráčů{rs !== null ? '' : ' (odhad)'}</span>
+                      return <span className="round-share">totéž {rs !== null ? formatShare(rs) : `~${formatShare(answerShare(mine))}`} hráčů{rs !== null ? '' : ' (odhad)'}</span>
                     })()}
                   </span>
                   <span className="round-pts" style={{ color: TIERS[r.tier].color }}>
                     {r.tier}
                   </span>
                 </button>
-                {isOpen && (
+                {isOpen && !list && <div className="round-all muted">Načítám odpovědi…</div>}
+                {isOpen && list && (
                   <div className="round-all">
                     {[...SCORING_TIERS].reverse().map((t) => {
-                      const list = d.answers.filter((a) => a.tier === t)
-                      if (!list.length) return null
+                      const inTier = list.filter((a) => a.tier === t)
+                      if (!inTier.length) return null
                       return (
                         <div key={t} className="tier-group">
                           <TierTag tier={t} />
                           <p>
-                            {list.map((a, k) => (
+                            {inTier.map((a, k) => (
                               <span key={a.canonical} className={a === mine ? 'mine' : ''}>
                                 {a.canonical}
-                                {k < list.length - 1 ? ', ' : ''}
+                                {k < inTier.length - 1 ? ', ' : ''}
                               </span>
                             ))}
                           </p>

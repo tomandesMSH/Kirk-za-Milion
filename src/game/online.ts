@@ -1,7 +1,9 @@
-// Spojení se serverem (Supabase). Bez nastavených proměnných hra běží dál offline s odhady.
+// Spojení se serverem (Supabase). Odpovědi kontroluje server, bez něj se hrát nedá.
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
-import { getState, subscribe, update, total, type GameRecord, type State } from './storage'
+import type { QuestionDef } from '../data/questions'
+import { normalize, type Answer } from './match'
+import { getState, subscribe, update, total, type GameRecord, type Mode, type State } from './storage'
 
 const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -111,9 +113,11 @@ interface OnlineState {
   admin: boolean
   stats: Record<number, DayStats | null>
   histograms: Record<number, Histogram>
+  /** Načtené slovníky (jen otázky, které už hráč smí vidět). */
+  answers: Record<string, Answer[]>
 }
 
-let online: OnlineState = { ready: !sb, session: null, email: null, anonymous: true, nickname: null, admin: false, stats: {}, histograms: {} }
+let online: OnlineState = { ready: !sb, session: null, email: null, anonymous: true, nickname: null, admin: false, stats: {}, histograms: {}, answers: {} }
 const listeners = new Set<() => void>()
 function set(patch: Partial<OnlineState>) {
   online = { ...online, ...patch }
@@ -215,8 +219,7 @@ export async function setNickname(nickname: string) {
 
 export async function submitGame(g: GameRecord) {
   if (!sb || !online.session || g.mode !== 'daily' || !g.finishedAt || g.synced) return
-  const answers = g.rounds.map((r) => r.canonical ?? '')
-  const { data, error } = await sb.rpc('submit_daily', { p_day: g.day, p_answers: answers })
+  const { data, error } = await sb.rpc('submit_daily', { p_day: g.day })
   if (error) {
     // Den, který už nejde odeslat, nemá smysl zkoušet znovu.
     if (error.code === '22023') update((d) => void (d.games[g.id] && (d.games[g.id].synced = true)))
@@ -228,6 +231,11 @@ export async function submitGame(g: GameRecord) {
     if (r) r.synced = true
   })
   if (data && (data as { score: number }).score !== total(g)) console.warn('[online] server spočítal jiné skóre', data)
+  // Po odeslání smí hráč vidět celé slovníky dnešních otázek.
+  const answers = { ...online.answers }
+  g.qids.forEach((q) => delete answers[q])
+  online.answers = answers
+  failedAnswers.clear()
   delete online.histograms[g.day]
   delete online.stats[g.day]
   set({})
@@ -283,6 +291,55 @@ async function pullSave() {
     d.ratings = { ...(remote.ratings ?? {}), ...d.ratings }
     d.seenCreatures = [...new Set([...d.seenCreatures, ...(remote.seenCreatures ?? [])])]
   })
+}
+
+// ---------------------------------------------------------------------------
+// Kontrola odpovědí (slovníky jsou jen na serveru)
+// ---------------------------------------------------------------------------
+
+export type CheckResult = { ok: true; answer: Answer; fuzzy: boolean } | { ok: false; reason: 'miss' | 'time' | 'done' }
+
+/** Server si u denní hry zapíše začátek kola (kvůli časovému limitu). */
+export async function startRound(day: number, idx: number) {
+  if (!sb) return
+  await startOnline()
+  const { error } = await sb.rpc('start_round', { p_day: day, p_idx: idx })
+  if (error) console.warn('[online] start kola', error.message)
+}
+
+/** Ověří odpověď na serveru. Vyhodí chybu, když server není dostupný. */
+export async function checkAnswer(mode: Mode, day: number, idx: number, q: QuestionDef, raw: string): Promise<CheckResult> {
+  const key = normalize(raw, q)
+  if (!key) return { ok: false, reason: 'miss' }
+  if (!sb) throw new Error('Hra potřebuje připojení k serveru.')
+  await startOnline()
+  const { data, error } = await sb.rpc('check_answer', { p_mode: mode, p_day: day, p_idx: idx, p_qid: q.id, p_key: key })
+  if (error) throw new Error(error.message)
+  const d = data as { ok: boolean; reason?: 'miss' | 'time' | 'done'; canonical: string; tier: Answer['tier']; rank: number; est: number; fuzzy: boolean }
+  if (!d.ok) return { ok: false, reason: d.reason ?? 'miss' }
+  return { ok: true, answer: { canonical: d.canonical, tier: d.tier, rank: d.rank, est: d.est }, fuzzy: d.fuzzy }
+}
+
+const failedAnswers = new Set<string>()
+
+/** Načte slovníky otázek, které hráč smí vidět (uplynulé dny, dohraný dnešek). */
+export function loadAnswers(qids: string[]) {
+  const missing = qids.filter((q) => !(q in online.answers) && !loading.has('a' + q) && !failedAnswers.has(q))
+  if (!sb || !missing.length) return
+  missing.forEach((q) => loading.add('a' + q))
+  void (async () => {
+    await startOnline()
+    const { data, error } = await sb.rpc('question_answers', { p_qids: missing })
+    missing.forEach((q) => loading.delete('a' + q))
+    if (error || !data) return
+    const raw = data as Record<string, { c: string; t: Answer['tier']; r: number; e: number }[]>
+    const next = { ...online.answers }
+    for (const q of missing) {
+      if (raw[q]) next[q] = raw[q].map((a) => ({ canonical: a.c, tier: a.t, rank: a.r, est: a.e }))
+      else failedAnswers.add(q)
+    }
+    set({ answers: next })
+  })()
 }
 
 // ---------------------------------------------------------------------------

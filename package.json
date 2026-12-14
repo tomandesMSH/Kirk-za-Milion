@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "check-data": "tsx scripts/check-data.ts",
-    "db:seed": "tsx scripts/gen-seed.ts"
+    "data:sync": "tsx scripts/data-sync.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

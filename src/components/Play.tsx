@@ -4,11 +4,11 @@ import { CREATURES } from '../data/collect'
 import type { QuestionDef } from '../data/questions'
 import { MISS_FLAVOR_REJECT, TIERS, layerAt, type Tier } from '../data/world'
 import { ROUNDS, ROUND_SECONDS, dayNumber, hashString } from '../game/daily'
-import { match } from '../game/match'
+import type { Answer } from '../game/match'
 import { descentMs } from './Scene'
 import { sfx } from '../game/sound'
-import { fetchShare, flushPending, submitGame } from '../game/online'
-import { answerShare, formatShare } from '../game/stats'
+import { checkAnswer, fetchShare, flushPending, isOnline, startRound as startServerRound, submitGame } from '../game/online'
+import { formatShare } from '../game/stats'
 import { currentStreak, finishedGames, getState, total, update, useStore, type GameRecord, type Mode, type RoundRecord } from '../game/storage'
 import { go } from '../nav'
 import { Logo } from './ui'
@@ -85,6 +85,10 @@ export default function Play({ mode, day, questions, setScene }: Props) {
   const [rejected, setRejected] = useState<string | null>(null)
   const [reported, setReported] = useState(false)
   const [shake, setShake] = useState(0)
+  const [checking, setChecking] = useState(false)
+  // Během kontroly na serveru nenecháme kolo vypršet – rozhodne odpověď serveru.
+  const checkingRef = useRef(false)
+  const [netError, setNetError] = useState<string | null>(null)
   phaseRef.current = phase
   const [reveal, setReveal] = useState<Reveal | null>(null)
   const [dropTo, setDropTo] = useState<number | null>(null)
@@ -115,6 +119,7 @@ export default function Play({ mode, day, questions, setScene }: Props) {
         }
         d.games[id].activeRound = idx
       })
+      if (mode === 'daily') void startServerRound(day, idx)
       deadline.current = Date.now() + ROUND_MS
       lastTick.current = 99
       finishing.current = false
@@ -124,6 +129,8 @@ export default function Play({ mode, day, questions, setScene }: Props) {
       setInput('')
       setRejected(null)
       setReported(false)
+      setChecking(false)
+      setNetError(null)
       setReveal(null)
       setDropTo(null)
       setPhase('question')
@@ -150,7 +157,7 @@ export default function Play({ mode, day, questions, setScene }: Props) {
   }, [phase, count, startRound, roundIdx])
 
   const finishRound = useCallback(
-    (m: ReturnType<typeof match>, typed: string, triesSoFar: number) => {
+    (m: { answer: Answer; fuzzy: boolean } | null, typed: string, triesSoFar: number) => {
       if (finishing.current) return
       // Kolo už je zapsané (např. jiná instance komponenty) – nic neukládáme podruhé.
       if ((getState().games[id]?.rounds.length ?? 0) !== roundIdx) return
@@ -177,7 +184,7 @@ export default function Play({ mode, day, questions, setScene }: Props) {
         canonical: round.canonical,
         input: typed,
         fuzzy: round.fuzzy,
-        share: m ? answerShare(q, m.answer) : 0,
+        share: m ? m.answer.est : 0,
         real: false,
         flavor: pick(TIERS[tier].flavor, q.id + tier + day),
         prevLayer: layerAt(before).name,
@@ -221,27 +228,44 @@ export default function Play({ mode, day, questions, setScene }: Props) {
         lastTick.current = sec
         sfx.tick(true)
       }
-      if (rem <= 0) finishRound(null, '', tries)
+      if (rem <= 0 && !checkingRef.current) finishRound(null, '', tries)
     }, 100)
     return () => window.clearInterval(t)
   }, [phase, finishRound, tries])
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (phase !== 'question') return
+    if (phase !== 'question' || checking) return
     const typed = input.trim()
     if (!typed) return
-    const m = match(q, typed)
-    if (!m) {
-      sfx.reject()
-      setTries((n) => n + 1)
-      setRejected(typed)
-      setReported(false)
-      setShake((n) => n + 1)
-      setInput('')
+    setChecking(true)
+    checkingRef.current = true
+    setNetError(null)
+    let res
+    try {
+      res = await checkAnswer(mode, day, roundIdx, q, typed)
+    } catch (x) {
+      setChecking(false)
+      checkingRef.current = false
+      setNetError('Server teď neodpovídá. Zkus to znovu.')
+      console.warn('[hra] kontrola odpovědi', (x as Error).message)
       return
     }
-    finishRound(m, typed, tries)
+    setChecking(false)
+    checkingRef.current = false
+    if (phaseRef.current !== 'question') return
+    if (res.ok) return finishRound({ answer: res.answer, fuzzy: res.fuzzy }, typed, tries)
+    if (res.reason === 'time' || Date.now() >= deadline.current) return finishRound(null, typed, tries)
+    if (res.reason === 'done') {
+      setNetError('Tenhle den už máš odehraný na jiném zařízení.')
+      return
+    }
+    sfx.reject()
+    setTries((n) => n + 1)
+    setRejected(typed)
+    setReported(false)
+    setShake((n) => n + 1)
+    setInput('')
   }
 
   const finishGame = useCallback(() => {
@@ -298,8 +322,8 @@ export default function Play({ mode, day, questions, setScene }: Props) {
     if (!rejected) return
     update((d) => {
       d.reports.push({ qid: q.id, text: rejected, kind: 'missing', at: Date.now() })
-    void flushPending()
     })
+    void flushPending()
     setReported(true)
   }
 
@@ -313,7 +337,9 @@ export default function Play({ mode, day, questions, setScene }: Props) {
         <Logo />
         <div className="kicker">{label}</div>
         <p className="lead">{mode === 'unlimited' ? 'Sestup za sestupem · vzácnější odpovědi tě stáhnou hlouběji' : '7 otázek z IT · 25 sekund na každou · vzácnější odpovědi klesají hlouběji'}</p>
-        {phase === 'intro' ? (
+        {!isOnline() ? (
+          <p className="muted">Hra potřebuje připojení k serveru a tahle verze ho nemá nastavené.</p>
+        ) : phase === 'intro' ? (
           <button type="button" className="btn-primary big" onClick={begin}>
             {roundIdx > 0 ? `▼ POKRAČOVAT (${roundIdx + 1}/${ROUNDS}) ▼` : '▼ SPUSTIT SESTUP ▼'}
           </button>
@@ -432,7 +458,8 @@ export default function Play({ mode, day, questions, setScene }: Props) {
               )}
             </div>
           )}
-          <form className={'answer-form' + (rejected ? ' shake' : '')} key={'f' + shake} onSubmit={submit}>
+          {netError && <div className="reject net-error">{netError}</div>}
+          <form className={'answer-form' + (rejected ? ' shake' : '') + (checking ? ' checking' : '')} key={'f' + shake} onSubmit={submit}>
             <div className={'timer' + (secs <= 5 ? ' urgent' : '')} aria-label={`Zbývá ${secs} sekund`}>
               <svg viewBox="0 0 44 44">
                 <circle cx="22" cy="22" r="19" className="timer-bg" />
@@ -452,8 +479,8 @@ export default function Play({ mode, day, questions, setScene }: Props) {
               maxLength={60}
               aria-label="Tvoje odpověď"
             />
-            <button type="submit" className="btn-push">
-              PUSH ↵
+            <button type="submit" className="btn-push" disabled={checking}>
+              {checking ? '…' : 'PUSH ↵'}
             </button>
           </form>
         </div>

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { SetScene } from '../App'
 import { SCORING_TIERS, TIERS } from '../data/world'
 import { dayNumber, formatCountdown, msToMidnight, questionsForDay } from '../game/daily'
 import { formatShare, mostCommon, pearl } from '../game/stats'
-import { isOnline, loadDayStats, useOnline } from '../game/online'
+import { isOnline, loadAnswers, loadDayStats, useOnline } from '../game/online'
 import type { QuestionDef } from '../data/questions'
 import { currentStreak, total, useStore } from '../game/storage'
 import { QUESTIONS } from '../data/questions'
@@ -27,14 +27,16 @@ export default function Home({ setScene }: { setScene: SetScene }) {
 
   // „Včera“: perla a nejčastější odpověď ze včerejška
   const yDay = today - 1
-  const yQs = yDay >= 1 ? questionsForDay(yDay) : []
+  const yQs = useMemo(() => (yDay >= 1 ? questionsForDay(yDay) : []), [yDay])
   const yGame = s.games['d' + yDay]
   const yBest = yGame?.finishedAt ? [...yGame.rounds].filter((r) => r.canonical).sort((a, b) => b.tier - a.tier)[0] : undefined
   const featured = yQs[0]
   const net = useOnline()
   useEffect(() => {
-    if (yDay >= 1) loadDayStats(yDay)
-  }, [yDay])
+    if (yDay < 1) return
+    loadDayStats(yDay)
+    loadAnswers(yQs.map((q) => q.id))
+  }, [yDay, yQs, net.session])
   const yStats = net.stats[yDay]
 
   // Skutečná čísla ze serveru, když jich je dost; jinak odhad ze slovníku.
@@ -45,10 +47,10 @@ export default function Home({ setScene }: { setScene: SetScene }) {
       const given = [...counts.entries()].filter(([c]) => c)
       const top = given.sort((a, b) => b[1].count - a[1].count)[0]
       const rare = given.filter(([, v]) => v.tier >= 85).sort((a, b) => a[1].count - b[1].count || b[1].tier - a[1].tier)[0]
-      if (top) return { common: top[0], share: formatShare(top[1].count / tot), pearl: rare?.[0] ?? pearl(q).canonical, real: true }
+      if (top) return { common: top[0], share: formatShare(top[1].count / tot), pearl: rare?.[0] ?? pearl(net.answers[q.id])?.canonical ?? '…', real: true }
     }
-    const mc = mostCommon(q)
-    return { common: mc.answer.canonical, share: '~' + formatShare(mc.share), pearl: pearl(q).canonical, real: false }
+    const mc = mostCommon(net.answers[q.id])
+    return { common: mc?.answer.canonical ?? '…', share: mc ? '~' + formatShare(mc.share) : '', pearl: pearl(net.answers[q.id])?.canonical ?? '…', real: false }
   }
 
   return (

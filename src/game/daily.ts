@@ -1,4 +1,5 @@
 import { QUESTIONS, type QuestionDef } from '../data/questions'
+import SCHEDULE from '../data/schedule.json'
 
 export const ROUNDS = 7
 export const ROUND_SECONDS = 25
@@ -60,20 +61,29 @@ export function shuffle<T>(arr: T[], rand: () => number): T[] {
   return a
 }
 
-/** Otázky pro daný den. Zásobník se prochází v cyklech, každý cyklus jinak zamíchaný. */
+const byId = new Map(QUESTIONS.map((q) => [q.id, q]))
+
+/**
+ * Otázky pro daný den podle pevného rozpisu (src/data/schedule.json, plní ho npm run data:sync).
+ * Odehrané dny se v rozpisu nikdy nemění, takže přidání otázek nerozbije archiv.
+ */
 export function questionsForDay(day: number): QuestionDef[] {
-  const n = QUESTIONS.length
-  const perCycle = Math.floor(n / ROUNDS)
-  const cycle = Math.floor((day - 1) / perCycle)
-  const idx = (day - 1) % perCycle
-  const order = shuffle(QUESTIONS, rng(hashString('cyklus-' + cycle)))
-  return order.slice(idx * ROUNDS, idx * ROUNDS + ROUNDS)
+  const sched = SCHEDULE as string[][]
+  if (day < 1 || !sched.length) return []
+  // Za koncem rozpisu (nemělo by nastat, data:sync ho drží rok dopředu) jedeme dokola.
+  const ids = sched[(day - 1) % sched.length]
+  return ids.map((id) => byId.get(id)).filter((q): q is QuestionDef => !!q)
 }
 
-/** Náhodná sada pro nekonečný režim (bez dnešních otázek). */
-export function randomQuestions(seed: number, exclude: string[] = []): QuestionDef[] {
-  const pool = QUESTIONS.filter((q) => !exclude.includes(q.id))
-  return shuffle(pool, rng(seed)).slice(0, ROUNDS)
+/** Otázky, které už byly v denní hře (jen ty smí do nekonečného režimu). */
+export function publishedQuestions(today: number): QuestionDef[] {
+  const ids = new Set((SCHEDULE as string[][]).slice(0, Math.max(0, today - 1)).flat())
+  return QUESTIONS.filter((q) => ids.has(q.id))
+}
+
+/** Náhodná sada pro nekonečný režim z otázek, které už byly v denní hře. */
+export function randomQuestions(seed: number, today: number): QuestionDef[] {
+  return shuffle(publishedQuestions(today), rng(seed)).slice(0, ROUNDS)
 }
 
 export function msToMidnight(now = new Date()): number {
