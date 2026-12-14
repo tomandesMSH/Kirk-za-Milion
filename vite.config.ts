@@ -3,8 +3,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import pkg from './package.json' with { type: 'json' }
 
-// Verze v rohu obrazovky: „version 0.1.110 (commit abc1234)“ – major.minor z package.json + počet commitů,
-// takže se mění s každým commitem.
+// Verze v rohu obrazovky: „version 0.2.3 (commit abc1234)“. Základ je verze z package.json, poslední číslo
+// se navíc zvedá s každým commitem od chvíle, kdy se verze v package.json naposledy změnila.
 function appVersion(): string {
   const git = (cmd: string) => {
     try {
@@ -13,12 +13,14 @@ function appVersion(): string {
       return ''
     }
   }
-  const [major, minor] = pkg.version.split('.')
+  const [major, minor, patch] = pkg.version.split('.').map(Number)
   const hash = (process.env.CF_PAGES_COMMIT_SHA ?? git('git rev-parse HEAD')).slice(0, 7)
-  // Cloudflare Pages klonuje bez historie – tu si dotáhneme, jinak by počet commitů nesedel (pak zůstane jen hash).
+  // Cloudflare Pages klonuje bez historie – tu si dotáhneme, jinak by počet commitů nesedel.
   if (git('git rev-parse --is-shallow-repository') === 'true') git('git fetch --unshallow --quiet')
-  const count = git('git rev-parse --is-shallow-repository') === 'false' ? git('git rev-list --count HEAD') : ''
-  const version = count ? `${major}.${minor}.${count}` : `${major}.${minor}`
+  // Commit, který verzi do package.json zapsal (dokud není commitnutá, je to 0 commitů navíc).
+  const bump = git(`git log -1 --format=%H -S"\"version\": \"${pkg.version}\"" -- package.json`)
+  const since = bump ? Number(git(`git rev-list --count ${bump}..HEAD`)) || 0 : 0
+  const version = `${major}.${minor}.${patch + since}`
   return hash ? `version ${version} (commit ${hash})` : `version ${version}`
 }
 

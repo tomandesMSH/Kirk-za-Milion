@@ -1517,6 +1517,9 @@ button:disabled {
     right: 30px;
   }
 
+  .home {
+    padding-top: calc(13vh - 20px);
+  }
   .home-links {
     grid-template-columns: repeat(2, 1fr);
   }
