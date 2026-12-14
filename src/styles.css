@@ -1698,3 +1698,15 @@ button:disabled {
 .nick-form > .link {
   align-self: flex-start;
 }
+
+/* Verze buildu v pravém dolním rohu */
+.app-version {
+  position: fixed;
+  right: calc(8px + env(safe-area-inset-right));
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  z-index: 5;
+  font: 400 10px/1 'JetBrains Mono', monospace;
+  color: rgba(230, 236, 255, 0.5);
+  pointer-events: none;
+  user-select: none;
+}

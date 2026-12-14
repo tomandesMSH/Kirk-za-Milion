@@ -119,6 +119,7 @@ export default function App() {
       <Scene depth={scene.depth} anchor={scene.anchor} probeX={scene.probeX} avatar={store.settings.avatar} reduceMotion={store.settings.reduceMotion} />
       <TopBar />
       <main className="screen">{screen}</main>
+      <div className="app-version" aria-hidden="true">{__APP_VERSION__}</div>
     </>
   )
 }
