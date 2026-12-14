@@ -147,4 +147,30 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'TempleOS, SerenityOS, Redox, KolibriOS, MenuetOS, Inferno, FreeDOS, RISC OS, Multics, CP/M, GEOS, Fuchsia, Hannah Montana Linux',
     },
   },
+  {
+    id: 'databaze',
+    q: 'Napiš databázi',
+    topic: 'data',
+    t: {
+      10: 'MySQL, PostgreSQL|postgres, MongoDB|mongo, Oracle|oracle database, SQL Server|mssql|microsoft sql server',
+      15: 'Excel, Google Sheets|tabulky google, Poznámkový blok|notepad, Sešit|papír',
+      30: 'SQLite, Redis, MariaDB, Firebase, Access|ms access|microsoft access',
+      60: 'Cassandra, DynamoDB, Elasticsearch|elastic, Neo4j, CouchDB, Supabase, Firestore, Db2|ibm db2, Cosmos DB|cosmosdb, BigQuery, Snowflake, InfluxDB, Couchbase',
+      85: 'ClickHouse, CockroachDB, Memcached, RocksDB, LevelDB, HBase, Teradata, Sybase, Informix, FoxPro|visual foxpro, dBase, Firebird, TimescaleDB, DuckDB, SurrealDB, ScyllaDB, ArangoDB, Riak, etcd, H2, Realm, Pinecone, Milvus',
+      100: 'Paradox, FileMaker, Clipper, Mnesia, Datomic, kdb+|kdb, Berkeley DB|bdb, LMDB, IMS, Adabas, Pick, MUMPS',
+    },
+  },
+  {
+    id: 'uvnitr-pc',
+    q: 'Napiš něco, co najdeš uvnitř počítače',
+    topic: 'hardware',
+    t: {
+      10: 'Procesor|cpu, RAM|operační paměť|paměť|pamet, Grafická karta|gpu|grafika, Základní deska|motherboard|mainboard|deska, Disk|harddisk|hdd|pevný disk, Zdroj|psu',
+      15: 'Myš, Klávesnice, Monitor, Data, Virus|viry, Duch',
+      30: 'SSD, Chladič|cooler, Větrák|ventilátor|fan|větráček, Kabely|kabel, Teplovodivá pasta|pasta|thermal paste, Prach',
+      60: 'Síťová karta, Zvuková karta, BIOS|bios čip, Baterie|cmos baterie, Chipset, Kondenzátor, NVMe|m.2, DVD mechanika|mechanika|cd mechanika, Wi-Fi karta|wifi karta, Šroubek|šroub|šroubky, Pavouk',
+      85: 'Tranzistor, Rezistor|odpor, Krystal|oscilátor, Jumper, Piezo|reproduček|speaker, Vodní chlazení|aio, VRM, Heatpipe|tepelná trubice, LED, RGB, PCIe slot|pcie, SATA kabel|sata',
+      100: 'Zlato, Měď, Pájka|cín, Křemík, Šváb, Pavučina',
+    },
+  },
 ]
