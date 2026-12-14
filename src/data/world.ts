@@ -222,6 +222,11 @@ export const FACTS: DepthFact[] = [
   { at: 265, text: 'relační model popsal Edgar F. Codd v roce 1970' },
   { at: 300, text: 'SQLite je nejspíš nejrozšířenější databáze světa' },
   { at: 345, text: 'Unix vznikl v Bellových laboratořích kolem roku 1969' },
+  { at: 380, text: 'Linux oznámil Linus Torvalds v srpnu 1991 jako „jen hobby“' },
+  { at: 425, text: 'linuxové jádro má přes 30 milionů řádků kódu' },
+  { at: 462, text: 'kernel panic je unixová modrá obrazovka smrti' },
+  { at: 505, text: 'v roce 1947 našli v počítači Mark II skutečnou můru – „bug“' },
+  { at: 540, text: 'boot sektor PC se nahrává na adresu 0x7C00' },
 ]
 
 export const MISS_FLAVOR_REJECT = [
