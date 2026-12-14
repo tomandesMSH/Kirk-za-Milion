@@ -1089,3 +1089,48 @@ button:disabled {
   padding: 0 0 12px 28px;
   font-size: 12px;
 }
+
+.tier-group {
+  margin: 6px 0;
+}
+
+.tier-group p {
+  margin: 4px 0 0;
+  color: #b9c5dc;
+}
+
+.tier-group .mine {
+  color: var(--amber);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.tier-tag {
+  display: inline-block;
+  border: 1px solid;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.logbook p {
+  margin: 4px 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.rating {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.rating button {
+  width: 42px;
+  height: 38px;
+  background: #0a1122;
+  border: 2px solid var(--line-hi);
+  font-weight: 800;
+}
