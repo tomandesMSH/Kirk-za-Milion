@@ -15,8 +15,6 @@ interface Props {
   /** Vodorovná pozice sondy (0–1). */
   probeX?: number
   reduceMotion?: boolean
-  /** Scéna se posouvá spolu se stránkou (úvod: hlavní panel drží pozici vůči nadpisu). */
-  scroll?: boolean
 }
 
 interface Deco {
@@ -135,15 +133,13 @@ const CRITTERS = CREATURES.filter((c) => HOMES[c.id] !== undefined).map((c, i) =
   speed: 0.05 + (i % 4) * 0.02,
 }))
 
-export default function Scene({ depth, avatar, anchor = 0.42, probeX = 0.5, reduceMotion, scroll = false }: Props) {
+export default function Scene({ depth, avatar, anchor = 0.42, probeX = 0.5, reduceMotion }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const target = useRef(depth)
   const anchorRef = useRef(anchor)
   const avatarRef = useRef(avatar)
   const probeXRef = useRef(probeX)
   probeXRef.current = probeX
-  const scrollRef = useRef(scroll)
-  scrollRef.current = scroll
   target.current = depth
   anchorRef.current = anchor
   avatarRef.current = avatar
@@ -204,7 +200,7 @@ export default function Scene({ depth, avatar, anchor = 0.42, probeX = 0.5, redu
       camAnchor = fromAnchor + (goalAnchor - fromAnchor) * easeInOut(Math.min(1, (now - aStart) / 900))
       px0 += (probeXRef.current - px0) * Math.min(1, dt * 2)
       const cx = W * px0
-      const camY = cur - H * camAnchor + (scrollRef.current ? window.scrollY : 0)
+      const camY = cur - H * camAnchor
       const moving = Math.abs(cur - prev) > 0.3
       setMusicDepth(Math.min(1, cur / (MAX_SCORE * PX_PER_POINT)))
 

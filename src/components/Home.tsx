@@ -24,7 +24,7 @@ export default function Home({ setScene }: { setScene: SetScene }) {
   const streak = currentStreak(s, today)
 
   // Na úzkém displeji je hlavní panel scény výš (hned pod tlačítky), aby se nekryl s nadpisem.
-  useEffect(() => setScene({ depth: 0, anchor: matchMedia('(max-width: 560px)').matches ? 0.13 : 0.26, scroll: true }), [setScene])
+  useEffect(() => setScene({ depth: 0, anchor: matchMedia('(max-width: 560px)').matches ? 0.13 : 0.26 }), [setScene])
 
   // „Včera“: perla a nejčastější odpověď ze včerejška
   const yDay = today - 1
