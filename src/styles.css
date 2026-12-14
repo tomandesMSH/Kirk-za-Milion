@@ -490,3 +490,54 @@ button:disabled {
   border-top: 1px solid var(--line);
   padding-top: 8px;
 }
+
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 6px;
+}
+
+.tile {
+  background: rgba(9, 14, 28, 0.85);
+  border: 2px solid var(--line);
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+}
+
+.tile b {
+  font-size: 20px;
+  color: var(--amber);
+}
+
+.tile:hover {
+  border-color: var(--amber);
+}
+
+.soon-link {
+  margin-top: 14px;
+  color: var(--muted);
+}
+
+.foot {
+  margin-top: 18px;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+/* --- hra --- */
+.play-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: calc(26vh - 30px);
+  gap: 8px;
+}
