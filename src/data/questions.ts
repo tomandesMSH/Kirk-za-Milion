@@ -382,4 +382,17 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Brown Box, Nimrod, Color TV-Game, Fairchild Channel F|channel f, Bally Astrocade|astrocade, Game.com|tiger game.com, Gizmondo, Zeebo, Nuon, Apple Pippin|pippin, Sega Pico|pico, R-Zone, HyperScan',
     },
   },
+  {
+    id: 'konektor',
+    q: 'Napiš typ kabelu nebo konektoru',
+    topic: 'hardware',
+    t: {
+      10: 'USB, HDMI, USB-C|usb c|typ c|type-c, Ethernet|lan kabel|rj45|síťový kabel|lan, Jack|audio jack|3.5mm',
+      15: 'Bluetooth, Wi-Fi|wifi, Prodlužovačka|prodlužovák, Šňůra na prádlo',
+      30: 'VGA, DisplayPort|dp, Lightning, DVI, Micro USB|microusb, Mini USB, SATA, Thunderbolt, Optický kabel|optika|fiber|optické vlákno, Koaxiální kabel|koax|koaxiál, Napájecí kabel|napájení, SCART, PS/2|ps2',
+      60: 'Molex, PCIe kabel, Cinch|rca|chinch, Toslink|optický audio|spdif|s/pdif, XLR, Mini DisplayPort, MagSafe, FireWire|ieee 1394, USB-A, USB-B, eSATA, RJ11|telefonní kabel, EPS|8pin|8-pin, ATX 24pin|24pin|24-pin, BNC, Kroucená dvojlinka|twisted pair, IDE|pata, SFP, Cat6|cat 6|cat5|cat 5',
+      85: 'Sériový port|rs-232|rs232|com port|serial, Paralelní port|lpt|parallel, Centronics, SCSI, DB-9|db9, DB-25|db25, Mini-DIN, S-Video, Kompozit|composite, Komponent|component, 12VHPWR|12v-2x6, Apple 30-pin|30pin, U.2, OCuLink, MIDI, Game port, GPIO, JTAG, UART, I2C, SPI, CAN, Speakon, TRRS, IEC C13|c13, C7|osmička',
+      100: 'Apple Desktop Bus|adb, AUI, Token Ring, ISA, VESA Local Bus|vlb, AGP, ADC|apple display connector',
+    },
+  },
 ]
