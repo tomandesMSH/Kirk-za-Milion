@@ -221,4 +221,36 @@ export interface Creature {
 const sum = (r: CreatureCtx['rounds']) => r.reduce((s, x) => s + x.tier, 0)
 
 export const CREATURES: Creature[] = [
+  {
+    id: 'kachna',
+    name: 'Gumová kachnička',
+    line: 'Poslouchá bez přerušování. Nejlepší kolegyně v týmu.',
+    how: 'Dohraj první hru.',
+    sprite: AVATARS[2].sprite,
+    check: () => true,
+  },
+  {
+    id: 'nullpointer',
+    name: 'NullPointer',
+    line: 'Ukazuje do prázdna. Přesně jako tvoje odpověď.',
+    how: 'Nech v kole vypršet čas.',
+    sprite: bug('#5b6478'),
+    check: (c) => c.rounds.some((r) => r.tier === 0),
+  },
+  {
+    id: 'memory-leak',
+    name: 'Memory leak',
+    line: 'Pomalu žere všechno kolem sebe.',
+    how: 'Zkus v jednom kole aspoň 4 odpovědi.',
+    sprite: bug('#4fc3f7'),
+    check: (c) => c.rounds.some((r) => r.tries >= 4),
+  },
+  {
+    id: 'race-condition',
+    name: 'Race condition',
+    line: 'Někdy tu je, někdy ne. Záleží, kdo přijde první.',
+    how: 'Odpověz za 60+ bodů v posledních 3 sekundách.',
+    sprite: bug('#ff8a1f'),
+    check: (c) => c.rounds.some((r) => r.tier >= 60 && r.timeMs >= 22_000),
+  },
 ]
