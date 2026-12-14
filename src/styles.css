@@ -1729,6 +1729,27 @@ button:disabled {
   flex: none;
 }
 
+.admin-search {
+  flex-basis: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+
+.admin-search li {
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-search small {
+  margin-left: 6px;
+  font-size: 11px;
+}
+
 .admin-ok {
   font-size: 11px;
   color: var(--green);

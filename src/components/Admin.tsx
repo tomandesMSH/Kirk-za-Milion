@@ -165,6 +165,18 @@ function Quality({ stat, onAdded }: { stat: QuestionStat; onAdded: () => void })
 const sameText = (a: string, b: string) => a.trim().toLowerCase().replace(/\s+/g, ' ') === b.trim().toLowerCase().replace(/\s+/g, ' ')
 const inGame = (d: QuestionDraft) => QUESTIONS.some((q) => sameText(q.q, d.text))
 
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+/** Otázky ve hře, které obsahují všechna slova z hledání (bez diakritiky a velikosti písmen). */
+function searchQuestions(query: string) {
+  // České koncovky se mění (databáze × databázový), takže u delších slov stačí shoda začátku.
+  const words = fold(query)
+    .split(/[^a-z0-9.#+]+/)
+    .filter((w) => w.length > 1 && w !== 'napis')
+    .map((w) => (w.length > 4 ? w.slice(0, Math.max(4, w.length - 2)) : w))
+  return words.length ? QUESTIONS.filter((q) => words.every((w) => fold(q.q).includes(w))) : QUESTIONS
+}
+
 /** Formulář pro novou otázku. Odpovědi se doplní později v datovém repozitáři. */
 function DraftForm({ initial, suggestionId, onDone }: { initial: string; suggestionId: number | null; onDone: () => void }) {
   const [text, setText] = useState(initial)
@@ -174,7 +186,10 @@ function DraftForm({ initial, suggestionId, onDone }: { initial: string; suggest
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [showAll, setShowAll] = useState(false)
   useEffect(() => setText(initial), [initial])
+  const found = searchQuestions(text)
+  const searching = found.length !== QUESTIONS.length
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -216,7 +231,20 @@ function DraftForm({ initial, suggestionId, onDone }: { initial: string; suggest
       <button type="submit" className="btn-secondary" disabled={busy}>
         {suggestionId != null ? 'Uložit (návrh přijmout)' : 'Uložit otázku'}
       </button>
+      <button type="button" className="btn-secondary" onClick={() => setShowAll(!showAll)} aria-expanded={showAll}>
+        {showAll ? 'Skrýt otázky' : searching ? `Podobné otázky ve hře (${found.length})` : `Všechny otázky ve hře (${QUESTIONS.length})`}
+      </button>
       {msg && <p className="muted admin-err">{msg}</p>}
+      {showAll && (
+        <ul className="admin-search">
+          {found.length === 0 && <li className="muted">Nic podobného ve hře není.</li>}
+          {found.map((q) => (
+            <li key={q.id}>
+              {q.q} <small className="muted">{TOPICS[q.topic]}</small>
+            </li>
+          ))}
+        </ul>
+      )}
     </form>
   )
 }
