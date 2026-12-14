@@ -82,6 +82,68 @@ export const AVATARS: Avatar[] = [
       ],
     },
   },
+  {
+    id: 'demon',
+    name: 'Démon',
+    streak: 14,
+    line: 'Běží na pozadí. Nikdo neví, co přesně dělá.',
+    sprite: {
+      palette: { R: '#ff4d5e', W: '#ffffff', K: OUT },
+      rows: [
+        '.R......R.',
+        '.RR....RR.',
+        '..RRRRRR..',
+        '.RRRRRRRR.',
+        '.RWKRRWKR.',
+        '.RRRRRRRR.',
+        '.RRKKKKRR.',
+        '..RRRRRR..',
+        '.R.R..R.R.',
+      ],
+    },
+  },
+  {
+    id: 'root',
+    name: 'Root',
+    streak: 30,
+    line: 'S velkou mocí přichází velké sudo.',
+    sprite: {
+      palette: { A: '#8fa3bf', G: '#39ff88', K: '#0b1020' },
+      rows: [
+        'AAAAAAAAAA',
+        'AKKKKKKKKA',
+        'AKGKGKKKKA',
+        'AKGGGGKKKA',
+        'AKGKGKKKKA',
+        'AKGGGGKKKA',
+        'AKGKGKKGGA',
+        'AKKKKKKKKA',
+        'AAAAAAAAAA',
+        '....AA....',
+        '..AAAAAA..',
+      ],
+    },
+  },
+  {
+    id: 'kafe',
+    name: 'Hrnek kafe',
+    streak: 45,
+    line: 'Hlavní závislost každého produkčního systému.',
+    sprite: {
+      palette: { S: '#8fa3bf', W: '#f2f2f2', B: '#6b3f1f' },
+      rows: [
+        '.S.S.S....',
+        '..S.S.....',
+        'WWWWWWW...',
+        'WBBBBBWWW.',
+        'WBBBBBW.W.',
+        'WBBBBBW.W.',
+        'WBBBBBWWW.',
+        'WBBBBBW...',
+        '.WWWWW....',
+      ],
+    },
+  },
 ]
 
 function bug(color: string, eye = '#ffffff'): Sprite {
