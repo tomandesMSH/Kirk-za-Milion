@@ -1364,3 +1364,47 @@ button:disabled {
   font-size: 12px;
   margin: 6px 0;
 }
+
+.t-bar {
+  height: 10px;
+  background: #1a2440;
+}
+
+.t-bar i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
+.t-val {
+  text-align: right;
+}
+
+.plain-list {
+  padding-left: 18px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.toggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--amber);
+}
+
+/* --- wrapped --- */
+.month-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 6px;
+}
