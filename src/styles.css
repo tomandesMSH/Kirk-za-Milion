@@ -1683,3 +1683,18 @@ button:disabled {
   transform: translateX(-50%);
   z-index: 50;
 }
+
+.nick-form .nick-label {
+  color: var(--muted);
+}
+
+.nick-form .nick-current {
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 22px;
+  color: var(--amber, #ffb000);
+}
+
+.nick-form > .btn-secondary,
+.nick-form > .link {
+  align-self: flex-start;
+}

@@ -203,9 +203,9 @@ export async function signOut() {
 export async function setNickname(nickname: string) {
   if (!sb || !online.session) throw new Error('offline')
   const nick = nickname.trim()
-  if (!/^[\p{L}\p{N} _.-]{2,20}$/u.test(nick)) throw new Error('Přezdívka musí mít 2–20 znaků (písmena, čísla, mezera, _ . -).')
+  if (!/^[\p{L}\p{N} _.-]{2,20}$/u.test(nick)) throw new Error('Jméno musí mít 2–20 znaků (písmena, čísla, mezera, _ . -).')
   const { error } = await sb.from('profiles').upsert({ id: online.session.user.id, nickname: nick })
-  if (error) throw new Error(error.code === '23505' ? 'Tuhle přezdívku už někdo má.' : error.message)
+  if (error) throw new Error(error.code === '23505' ? 'Tohle jméno už někdo má.' : error.message)
   set({ nickname: nick })
 }
 

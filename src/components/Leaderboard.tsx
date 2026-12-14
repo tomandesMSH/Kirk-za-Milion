@@ -85,12 +85,36 @@ export default function Leaderboard({ setScene }: { setScene: SetScene }) {
 
 export function NicknameForm({ compact = false }: { compact?: boolean }) {
   const net = useOnline()
+  const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(net.nickname ?? '')
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const cls = compact ? 'nick-form compact' : 'panel nick-form'
+
+  if (net.nickname && !editing) {
+    return (
+      <div className={cls}>
+        <span className="nick-label">Uživatelské jméno</span>
+        <b className="nick-current">{net.nickname}</b>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => {
+            setValue(net.nickname ?? '')
+            setMsg(null)
+            setEditing(true)
+          }}
+        >
+          ZMĚNIT UŽIVATELSKÉ JMÉNO
+        </button>
+        {msg && <small className="muted">{msg}</small>}
+      </div>
+    )
+  }
+
   return (
     <form
-      className={compact ? 'nick-form compact' : 'panel nick-form'}
+      className={cls}
       onSubmit={async (e) => {
         e.preventDefault()
         setBusy(true)
@@ -98,6 +122,7 @@ export function NicknameForm({ compact = false }: { compact?: boolean }) {
         try {
           await setNickname(value)
           setMsg('Uloženo')
+          setEditing(false)
         } catch (x) {
           setMsg((x as Error).message)
         } finally {
@@ -105,13 +130,18 @@ export function NicknameForm({ compact = false }: { compact?: boolean }) {
         }
       }}
     >
-      <label htmlFor="nick">{net.nickname ? 'Přezdívka v žebříčku' : 'Vyber si přezdívku, ať tě v žebříčku poznají'}</label>
+      <label htmlFor="nick">{net.nickname ? 'Nové uživatelské jméno' : 'Vyber si uživatelské jméno, ať tě v žebříčku poznají'}</label>
       <div className="suggest-row">
-        <input id="nick" value={value} onChange={(e) => setValue(e.target.value)} maxLength={20} placeholder="třeba root_kuba" autoComplete="nickname" />
+        <input id="nick" value={value} onChange={(e) => setValue(e.target.value)} maxLength={20} placeholder="třeba root_kuba" autoComplete="nickname" autoFocus={editing} />
         <button type="submit" className="btn-primary" disabled={busy || value.trim().length < 2}>
           ULOŽIT
         </button>
       </div>
+      {editing && (
+        <button type="button" className="link" onClick={() => setEditing(false)}>
+          zrušit
+        </button>
+      )}
       {msg && <small className="muted">{msg}</small>}
     </form>
   )
