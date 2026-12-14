@@ -1180,3 +1180,32 @@ button:disabled {
   padding: 0;
   margin: 14px 0;
 }
+
+.archive-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px 84px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  margin-bottom: 6px;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.archive-row:hover {
+  border-color: var(--amber);
+}
+
+.a-day {
+  font-family: var(--pixel);
+  color: var(--amber);
+  font-size: 16px;
+}
+
+.a-date {
+  color: var(--muted);
+  font-size: 12px;
+}
