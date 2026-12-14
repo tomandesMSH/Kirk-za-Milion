@@ -5,11 +5,11 @@ import { Logo } from './ui'
 const PLANNED = [
   {
     name: 'Horký brambor',
-    text: 'Multiplayer pro 2–16 hráčů. Posíláte si přehřátý server se skrytým časovačem, kdo nestihne napsat platnou odpověď, vypadává. Poslední online vyhrává.',
+    text: 'Multiplayer pro 2–16 hráčů. Posíláte si přehřátý server se skrytým časovačem. Kdo nestihne napsat platnou odpověď, vypadává. Poslední online vyhrává.',
   },
   {
     name: 'Párty na TV',
-    text: 'Hra běží na televizi nebo notebooku, kámoši se připojí mobilem přes QR kód. Stejná odpověď jako kámoš = merge konflikt, oba mají polovinu bodů.',
+    text: 'Hra běží na televizi nebo notebooku, kámoši se připojí mobilem přes QR kód. Stejná odpověď jako kámoš = merge konflikt, oba dostanete jen polovinu bodů.',
   },
 ]
 
@@ -20,7 +20,7 @@ export default function Soon({ setScene }: { setScene: SetScene }) {
       <header className="page-head">
         <Logo small />
         <h1>PŘIPRAVUJEME</h1>
-        <p className="muted">Tohle potřebuje server. Přijde, až bude mít hra backend.</p>
+        <p className="muted">Na těchhle režimech ještě pracujeme.</p>
       </header>
       {PLANNED.map((p) => (
         <section key={p.name} className="panel">

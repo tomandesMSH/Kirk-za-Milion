@@ -84,7 +84,7 @@ export const TIERS: Record<Tier, TierInfo> = {
     flavor: [
       'Architekt! Kreslíš diagramy, kterým nikdo jiný nerozumí.',
       'Tohle znají jen lidé, kteří pamatují verzi 0.1.',
-      'Hluboko pod abstrakcemi. Tady je ticho a jen ventilátory.',
+      'Hluboko pod abstrakcemi. Je tu ticho, slyšet jsou jen ventilátory.',
       'Tohle by vyhrálo hackathon.',
     ],
   },

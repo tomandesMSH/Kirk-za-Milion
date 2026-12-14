@@ -227,7 +227,7 @@ export const QUESTIONS: QuestionDef[] = [
   },
   {
     id: 'port',
-    q: 'Napiš číslo síťového portu, které znáš',
+    q: 'Napiš číslo síťového portu',
     topic: 'site',
     num: true,
     t: {
@@ -449,7 +449,7 @@ export const QUESTIONS: QuestionDef[] = [
   },
   {
     id: 'devops',
-    q: 'Napiš nástroj, který používají DevOps',
+    q: 'Napiš nástroj, který používají DevOps inženýři',
     topic: 'nastroje',
     t: {
       10: 'Docker, Kubernetes|k8s, Git, Jenkins, GitHub Actions',

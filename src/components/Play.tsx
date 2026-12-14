@@ -421,7 +421,7 @@ export default function Play({ mode, day, questions, setScene }: Props) {
                 „{rejected}“ — {pick(MISS_FLAVOR_REJECT, rejected)}
               </span>
               {reported ? (
-                <small className="ok">Zapsáno. Odešle se, až bude mít hra server.</small>
+                <small className="ok">Díky, mrkneme na to.</small>
               ) : (
                 <button type="button" className="link" onClick={report}>
                   chybí ve slovníku? nahlásit

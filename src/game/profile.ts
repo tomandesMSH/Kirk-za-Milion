@@ -50,7 +50,7 @@ export function playerType(s: State): PlayerType | null {
   if (share10 >= 0.55)
     return { name: 'Stack Overflow', line: 'Píšeš to, co by napsal každý. A ono to funguje.', why: `${Math.round(share10 * 100)} % odpovědí za 10 b.` }
   if (sd < 40)
-    return { name: 'LTS verze', line: 'Každý den skoro stejně hluboko. Stabilní jako dlouhodobá podpora.', why: `Skóre skoro pořád kolem ${Math.round(mean(totals))}.` }
+    return { name: 'LTS verze', line: 'Každý den skoro stejně hluboko. Stabilní jako LTS verze.', why: `Skóre skoro pořád kolem ${Math.round(mean(totals))}.` }
   return { name: 'Full-stack', line: 'Trochu z povrchu, trochu z hloubky. Nic nepřevažuje.', why: `${games.length} her za poslední 4 týdny.` }
 }
 

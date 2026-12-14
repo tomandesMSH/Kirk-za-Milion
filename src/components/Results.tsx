@@ -267,7 +267,7 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
                 ULOŽIT
               </button>
             </div>
-            {sent && <small className="ok">Uloženo. Odešle se, až bude mít hra server.</small>}
+            {sent && <small className="ok">Díky, návrh jsme uložili.</small>}
           </form>
         </section>
       )}
