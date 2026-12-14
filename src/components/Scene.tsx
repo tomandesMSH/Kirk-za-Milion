@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { AVATARS } from '../data/collect'
+import { AVATARS, CREATURES } from '../data/collect'
 import { FACTS, LAYERS, MAX_SCORE, PX_PER_POINT } from '../data/world'
 import { rng } from '../game/daily'
 import { setMusicDepth } from '../game/sound'
 import { drawSprite, spriteSize } from './sprite'
+import { buildProps, drawLandmarks, drawProp, shade, wallWidth, AMBER, RED } from './props'
 
 interface Props {
   /** Cílová hloubka v bodech. */
@@ -75,7 +76,7 @@ function buildWorld() {
   LAYERS.forEach((l, i) => {
     const y0 = l.from * PX_PER_POINT
     const y1 = (i < LAYERS.length - 1 ? LAYERS[i + 1].from : MAX_SCORE + 30) * PX_PER_POINT
-    const count = Math.round((y1 - y0) / 55)
+    const count = Math.round((y1 - y0) / 85)
     for (let k = 0; k < count; k++) {
       decos.push({
         x: rand(),
@@ -108,10 +109,23 @@ function buildWorld() {
     }
     traces.push({ pts, ink: startPts >= 650 ? '#1f7a4a' : '#1d5a3f' })
   }
-  return { decos, bugs, traces }
+  return { decos, bugs, traces, ...buildProps(rng(7)) }
 }
 
 const WORLD = buildWorld()
+
+// Tvorové ze sbírky žijí ve svých vrstvách.
+const HOMES: Record<string, number> = {
+  kachna: 18, nullpointer: 70, 'race-condition': 135, 'memory-leak': 200, spaghetti: 225, cron: 290,
+  heisenbug: 350, 'fork-bomba': 380, zombie: 395, segfault: 450, 'zero-day': 530,
+}
+const CRITTERS = CREATURES.filter((c) => HOMES[c.id] !== undefined).map((c, i) => ({
+  id: c.id,
+  sprite: c.sprite,
+  y: HOMES[c.id] * PX_PER_POINT,
+  seed: i * 1.37,
+  speed: 0.05 + (i % 4) * 0.02,
+}))
 
 export default function Scene({ depth, avatar, anchor = 0.42, probeX = 0.5, reduceMotion }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -211,7 +225,104 @@ export default function Scene({ depth, avatar, anchor = 0.42, probeX = 0.5, redu
         ctx.fillStyle = '#c9d6ee'
         const clock = new Date()
         ctx.fillText(clock.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }), W - 96, surf + 14)
+        // otevřené aplikace na panelu
+        ctx.font = '600 10px "JetBrains Mono", monospace'
+        ;['terminal', 'kirk.exe'].forEach((label, i) => {
+          const bx = 66 + i * 92
+          ctx.fillStyle = i ? '#2c3d63' : '#233254'
+          ctx.fillRect(bx, surf + 1, 84, 18)
+          ctx.fillStyle = i ? AMBER : '#39ff88'
+          ctx.fillRect(bx + 6, surf + 6, 8, 8)
+          ctx.fillStyle = '#c9d6ee'
+          ctx.fillText(label, bx + 20, surf + 14)
+        })
+        // ikony vpravo
+        ;[
+          ['TODO.txt', '#e8eefc'],
+          ['hra.exe', '#39ff88'],
+        ].forEach(([label, col], i) => {
+          const ix = W - 96
+          const iy = surf - 160 + i * 58
+          if (iy < -40) return
+          ctx.fillStyle = col
+          ctx.fillRect(ix, iy, 24, 26)
+          ctx.fillStyle = 'rgba(11,16,32,0.35)'
+          ctx.fillRect(ix + 4, iy + 6, 16, 2)
+          ctx.fillRect(ix + 4, iy + 12, 12, 2)
+          ctx.fillStyle = '#ffffff'
+          ctx.fillText(label, ix - 8, iy + 40)
+        })
       }
+
+      // vzdálené siluety (paralaxa)
+      for (const tw of WORLD.towers) {
+        const sy = tw.y - camY * 0.5
+        if (sy > H || sy + tw.h < 0) continue
+        if (camY + sy < 40) continue
+        const x = tw.x * W
+        ctx.fillStyle = shade(colorAt(camY + sy + tw.h / 2), 0.82)
+        ctx.fillRect(x, sy, tw.w, tw.h)
+        ctx.fillStyle = shade(colorAt(camY + sy + tw.h / 2), 1.18)
+        for (let wy = 10; wy < tw.h - 8; wy += 14) {
+          for (let wx = 8; wx < tw.w - 8; wx += 12) {
+            const on = Math.sin(tw.seed + wx * 3.1 + wy * 7.7 + Math.floor(t * 0.2 + wx)) > 0.35
+            if (on) ctx.fillRect(x + wx, sy + wy, 4, 3)
+          }
+        }
+      }
+
+      // stoupající bity
+      ctx.font = '12px "Pixelify Sans", monospace'
+      const span = H + 40
+      for (const b of WORLD.bits) {
+        const raw = b.y * span - camY * 0.6 * b.z - (reduceMotion ? 0 : t * 14 * b.z)
+        const sy = (((raw % span) + span) % span) - 20
+        if (camY + sy < 40) continue
+        ctx.globalAlpha = 0.1 + b.z * 0.22
+        ctx.fillStyle = camY + sy > 570 * PX_PER_POINT ? '#2fae6a' : '#bcd0ff'
+        ctx.fillText(b.ch, b.x * W, sy)
+      }
+      ctx.globalAlpha = 1
+
+      drawLandmarks(ctx, camY, W, H, reduceMotion ? 0 : t)
+
+      // stěny šachty
+      for (let sy = 0; sy < H; sy += 8) {
+        const wy = camY + sy
+        if (wy < 24) continue
+        const base = colorAt(wy)
+        const body = shade(base, 0.55)
+        const edge = shade(base, 1.35)
+        const deep = shade(base, 0.4)
+        for (const side of [-1, 1]) {
+          const w = wallWidth(Math.floor(wy / 8) * 8, side, W)
+          const x0 = side < 0 ? 0 : W - w
+          ctx.fillStyle = body
+          ctx.fillRect(x0, sy, w, 8)
+          ctx.fillStyle = edge
+          ctx.fillRect(side < 0 ? w - 3 : x0, sy, 3, 8)
+          const row = Math.floor(wy / 8)
+          const hh = Math.sin(row * 91.7 + side * 13.3) * 43758.5453
+          const r = hh - Math.floor(hh)
+          if (r > 0.72 && w > 24) {
+            ctx.fillStyle = deep
+            ctx.fillRect(x0 + (side < 0 ? 6 + r * (w - 30) : 10 + (1 - r) * (w - 30)), sy + 2, 12, 4)
+          }
+        }
+      }
+
+      // rekvizity vrstev
+      const ps = W < 700 ? 2 : 3
+      ctx.globalAlpha = W < 700 ? 0.55 : 0.9
+      for (const p of WORLD.props) {
+        const sy = p.y - camY
+        if (sy < -120 || sy > H + 40) continue
+        const wall = wallWidth(Math.floor(p.y / 8) * 8, p.side, W)
+        let sx = p.x * W
+        sx = p.side < 0 ? Math.max(sx, wall + 16) : Math.min(sx, W - wall - 16 - 44 * ps)
+        drawProp(ctx, p, sx, sy, ps, reduceMotion ? 0 : t, W)
+      }
+      ctx.globalAlpha = 1
 
       // plošné spoje
       ctx.lineWidth = 2
@@ -263,7 +374,8 @@ export default function Scene({ depth, avatar, anchor = 0.42, probeX = 0.5, redu
         ctx.fillStyle = 'rgba(220,230,255,0.38)'
         const txt = i % 2 ? `${f.text} ──` : `── ${f.text}`
         const w = ctx.measureText(txt).width
-        const x = i % 2 ? W - w - 64 : 64
+        const wall = wallWidth(Math.floor((f.at * PX_PER_POINT) / 8) * 8, i % 2 ? 1 : -1, W)
+        const x = i % 2 ? W - w - wall - 40 : wall + 20
         ctx.fillText(txt, Math.max(8, x), sy)
       })
 
@@ -277,6 +389,66 @@ export default function Scene({ depth, avatar, anchor = 0.42, probeX = 0.5, redu
         ctx.globalAlpha = 0.55
         drawSprite(ctx, BUG_SPRITE, b.x * W, sy, b.scale, b.ink)
         ctx.globalAlpha = 1
+      }
+
+      // tvorové
+      const probeScreenY = cur - camY
+      for (const c of CRITTERS) {
+        const tt = reduceMotion ? 0 : t
+        const fx = 0.5 + 0.38 * Math.sin(tt * c.speed + c.seed * 4)
+        const dir = Math.cos(tt * c.speed + c.seed * 4) >= 0 ? 1 : -1
+        let x = fx * W
+        const sy = c.y - camY + Math.sin(tt * 1.3 + c.seed) * 10
+        if (sy < -60 || sy > H + 60) continue
+        const { w: cw } = spriteSize(c.sprite)
+        let alpha = 0.85
+        if (c.id === 'heisenbug') {
+          // jakmile se na něj podíváš, zmizí
+          const d = Math.hypot(x - cx, sy - probeScreenY)
+          alpha = Math.max(0, Math.min(0.85, (d - 160) / 200))
+        }
+        if (c.id === 'segfault' && Math.sin(tt * 7 + c.seed) > 0.85) {
+          x += (Math.random() - 0.5) * 24
+          ctx.globalAlpha = 0.5
+          drawSprite(ctx, c.sprite, x + 4, sy, 3, RED)
+        }
+        ctx.globalAlpha = alpha
+        const copies = c.id === 'fork-bomba' ? 1 + (Math.floor(tt * 0.8) % 4) : 1
+        for (let k = 0; k < copies; k++) {
+          const ox = -dir * k * (cw * 3 + 6)
+          ctx.save()
+          if (dir < 0) {
+            ctx.translate(x + ox + cw * 3, 0)
+            ctx.scale(-1, 1)
+            drawSprite(ctx, c.sprite, 0, sy + k * 4, 3)
+          } else drawSprite(ctx, c.sprite, x + ox, sy + k * 4, 3)
+          ctx.restore()
+        }
+        ctx.globalAlpha = 1
+      }
+
+      // tma v hloubce a světlo sondy
+      const dark = Math.max(0, Math.min(0.62, (camY / PX_PER_POINT - 300) / 500))
+      if (dark > 0.01) {
+        const ly = probeScreenY
+        const g = ctx.createRadialGradient(cx, ly + 60, 40, cx, ly + 60, Math.max(W, H) * 0.6)
+        g.addColorStop(0, 'rgba(0,0,0,0)')
+        g.addColorStop(0.35, `rgba(0,0,0,${dark * 0.45})`)
+        g.addColorStop(1, `rgba(0,0,0,${dark})`)
+        ctx.fillStyle = g
+        ctx.fillRect(0, 0, W, H)
+        // kužel světla pod sondou
+        const cone = ctx.createLinearGradient(0, ly, 0, ly + 320)
+        cone.addColorStop(0, `rgba(255,200,90,${0.16 * (dark / 0.62)})`)
+        cone.addColorStop(1, 'rgba(255,200,90,0)')
+        ctx.fillStyle = cone
+        ctx.beginPath()
+        ctx.moveTo(cx - 14, ly + 20)
+        ctx.lineTo(cx + 14, ly + 20)
+        ctx.lineTo(cx + 150, ly + 320)
+        ctx.lineTo(cx - 150, ly + 320)
+        ctx.closePath()
+        ctx.fill()
       }
 
       // pravítko
