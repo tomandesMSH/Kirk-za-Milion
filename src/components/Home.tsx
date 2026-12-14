@@ -3,6 +3,8 @@ import type { SetScene } from '../App'
 import { SCORING_TIERS, TIERS } from '../data/world'
 import { dayNumber, formatCountdown, msToMidnight, questionsForDay } from '../game/daily'
 import { formatShare, mostCommon, pearl } from '../game/stats'
+import { isOnline, loadDayStats, useOnline } from '../game/online'
+import type { QuestionDef } from '../data/questions'
 import { currentStreak, total, useStore } from '../game/storage'
 import { QUESTIONS } from '../data/questions'
 import { go, unlimitedPath } from '../nav'
@@ -29,6 +31,25 @@ export default function Home({ setScene }: { setScene: SetScene }) {
   const yGame = s.games['d' + yDay]
   const yBest = yGame?.finishedAt ? [...yGame.rounds].filter((r) => r.canonical).sort((a, b) => b.tier - a.tier)[0] : undefined
   const featured = yQs[0]
+  const net = useOnline()
+  useEffect(() => {
+    if (yDay >= 1) loadDayStats(yDay)
+  }, [yDay])
+  const yStats = net.stats[yDay]
+
+  // Skutečná čísla ze serveru, když jich je dost; jinak odhad ze slovníku.
+  const yInfo = (q: QuestionDef) => {
+    const counts = yStats?.counts.get(q.id)
+    const tot = yStats?.totals.get(q.id)
+    if (counts && tot) {
+      const given = [...counts.entries()].filter(([c]) => c)
+      const top = given.sort((a, b) => b[1].count - a[1].count)[0]
+      const rare = given.filter(([, v]) => v.tier >= 85).sort((a, b) => a[1].count - b[1].count || b[1].tier - a[1].tier)[0]
+      if (top) return { common: top[0], share: formatShare(top[1].count / tot), pearl: rare?.[0] ?? pearl(q).canonical, real: true }
+    }
+    const mc = mostCommon(q)
+    return { common: mc.answer.canonical, share: '~' + formatShare(mc.share), pearl: pearl(q).canonical, real: false }
+  }
 
   return (
     <div className="home">
@@ -83,18 +104,18 @@ export default function Home({ setScene }: { setScene: SetScene }) {
       {featured && (
         <section className={'panel yesterday' + (yOpen ? ' open' : '')}>
           <button type="button" className="y-head" onClick={() => setYOpen((o) => !o)} aria-expanded={yOpen}>
-            Včera: perla „{pearl(featured).canonical}“ {yOpen ? '▾' : '▸'}
+            Včera: perla „{yInfo(featured).pearl}“ {yOpen ? '▾' : '▸'}
           </button>
           {yOpen && (
             <div className="y-body">
               {yQs.map((q) => {
-                const mc = mostCommon(q)
+                const info = yInfo(q)
                 const mine = yGame?.rounds.find((r) => r.qid === q.id)
                 return (
                   <div key={q.id} className="y-q">
                     <div className="y-question">{q.q}</div>
                     <div className="y-line">
-                      nejčastěji <b>{mc.answer.canonical}</b> <small>~{formatShare(mc.share)}</small> · perla <b style={{ color: TIERS[100].color }}>{pearl(q).canonical}</b>
+                      nejčastěji <b>{info.common}</b> <small>{info.share}{info.real ? '' : ' odhad'}</small> · perla <b style={{ color: TIERS[100].color }}>{info.pearl}</b>
                       {mine && (
                         <>
                           {' '}
@@ -138,9 +159,9 @@ export default function Home({ setScene }: { setScene: SetScene }) {
       </nav>
 
       <button type="button" className="link soon-link" onClick={() => go('pripravujeme')}>
-        Připravujeme: žebříček · horký brambor · párty na TV ▸
+        Připravujeme: horký brambor · párty na TV ▸
       </button>
-      <footer className="foot">Prototyp · statistiky ostatních hráčů jsou zatím odhad</footer>
+      <footer className="foot">{isOnline() ? 'Statistiky jsou ze skutečných her, dokud je hráčů málo, ukazujeme odhad' : 'Offline režim · statistiky ostatních hráčů jsou odhad'}</footer>
     </div>
   )
 }

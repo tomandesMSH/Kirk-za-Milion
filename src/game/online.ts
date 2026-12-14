@@ -1,0 +1,318 @@
+// Spojení se serverem (Supabase). Bez nastavených proměnných hra běží dál offline s odhady.
+import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
+import { useSyncExternalStore } from 'react'
+import { getState, subscribe, update, total, type GameRecord, type State } from './storage'
+
+const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+
+export const sb: SupabaseClient | null =
+  URL && KEY ? createClient(URL, KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } }) : null
+
+/** Od kolika hráčů věříme skutečným číslům místo odhadu. */
+export const MIN_PLAYERS = 20
+
+// ---------------------------------------------------------------------------
+// Sdílený stav (session, profil, načtené statistiky)
+// ---------------------------------------------------------------------------
+
+export interface DayStats {
+  players: number
+  /** qid → kanonická odpověď (nebo '' = nic) → počet */
+  counts: Map<string, Map<string, { count: number; tier: number }>>
+  /** qid → kolik hráčů na otázku odpovídalo */
+  totals: Map<string, number>
+}
+
+export interface Histogram {
+  players: number
+  bins: number[]
+}
+
+interface OnlineState {
+  ready: boolean
+  session: Session | null
+  email: string | null
+  anonymous: boolean
+  nickname: string | null
+  admin: boolean
+  stats: Record<number, DayStats | null>
+  histograms: Record<number, Histogram>
+}
+
+let online: OnlineState = { ready: !sb, session: null, email: null, anonymous: true, nickname: null, admin: false, stats: {}, histograms: {} }
+const listeners = new Set<() => void>()
+function set(patch: Partial<OnlineState>) {
+  online = { ...online, ...patch }
+  listeners.forEach((l) => l())
+}
+export function useOnline(): OnlineState {
+  return useSyncExternalStore(
+    (l) => (listeners.add(l), () => listeners.delete(l)),
+    () => online,
+  )
+}
+export const isOnline = () => !!sb
+
+// ---------------------------------------------------------------------------
+// Přihlášení
+// ---------------------------------------------------------------------------
+
+let starting: Promise<void> | null = null
+
+/** Spustí se jednou po načtení: anonymní session, profil, odeslání čekajících dat. */
+export function startOnline(): Promise<void> {
+  if (!sb) return Promise.resolve()
+  if (starting) return starting
+  starting = (async () => {
+    // Návrat z odkazu v e-mailu (PKCE ?code=…): supabase si ho zpracuje sám, my jen uklidíme adresu.
+    const { data } = await sb.auth.getSession()
+    let session = data.session
+    if (!session) {
+      const res = await sb.auth.signInAnonymously()
+      session = res.data.session
+    }
+    if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + location.hash)
+    await applySession(session)
+    subscribe(schedulePush)
+    sb.auth.onAuthStateChange((_e, s) => {
+      // Volání Supabase uvnitř callbacku by se zaseklo – odložíme ho.
+      if (s?.user.id !== online.session?.user.id || s?.user.email !== online.email) setTimeout(() => void applySession(s), 0)
+    })
+  })().catch((e) => {
+    console.warn('[online] start selhal', e)
+    set({ ready: true })
+  })
+  return starting
+}
+
+async function applySession(session: Session | null) {
+  const prevUser = online.session?.user.id
+  set({
+    session,
+    email: session?.user.email ?? null,
+    anonymous: session?.user.is_anonymous ?? true,
+  })
+  if (!sb || !session) return set({ ready: true })
+  const [{ data: prof }, { data: adm }] = await Promise.all([
+    sb.from('profiles').select('nickname').eq('id', session.user.id).maybeSingle(),
+    sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle(),
+  ])
+  set({ nickname: prof?.nickname ?? null, admin: !!adm, ready: true })
+  // Přihlášení na jiném zařízení: stáhni zálohu a slouč s místním postupem.
+  if (prevUser && prevUser !== session.user.id && !session.user.is_anonymous) await pullSave()
+  void flushPending()
+}
+
+const redirect = () => location.origin + location.pathname
+
+/** Připojí e-mail k anonymnímu hráči (postup zůstane, jen získá přihlášení). */
+export async function linkEmail(email: string) {
+  if (!sb) throw new Error('offline')
+  const { error } = await sb.auth.updateUser({ email }, { emailRedirectTo: redirect() })
+  if (error) throw error
+}
+
+/** Přihlášení na jiném zařízení odkazem v e-mailu. */
+export async function signInEmail(email: string) {
+  if (!sb) throw new Error('offline')
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirect() } })
+  if (error) throw error
+}
+
+export async function signOut() {
+  if (!sb) return
+  await pushSave()
+  await sb.auth.signOut()
+  const res = await sb.auth.signInAnonymously()
+  await applySession(res.data.session)
+}
+
+export async function setNickname(nickname: string) {
+  if (!sb || !online.session) throw new Error('offline')
+  const nick = nickname.trim()
+  if (!/^[\p{L}\p{N} _.-]{2,20}$/u.test(nick)) throw new Error('Přezdívka musí mít 2–20 znaků (písmena, čísla, mezera, _ . -).')
+  const { error } = await sb.from('profiles').upsert({ id: online.session.user.id, nickname: nick })
+  if (error) throw new Error(error.code === '23505' ? 'Tuhle přezdívku už někdo má.' : error.message)
+  set({ nickname: nick })
+}
+
+// ---------------------------------------------------------------------------
+// Odesílání: denní hry, hlášení, návrhy, hodnocení, záloha
+// ---------------------------------------------------------------------------
+
+export async function submitGame(g: GameRecord) {
+  if (!sb || !online.session || g.mode !== 'daily' || !g.finishedAt || g.synced) return
+  const answers = g.rounds.map((r) => r.canonical ?? '')
+  const { data, error } = await sb.rpc('submit_daily', { p_day: g.day, p_answers: answers })
+  if (error) {
+    // Den, který už nejde odeslat, nemá smysl zkoušet znovu.
+    if (error.code === '22023') update((d) => void (d.games[g.id] && (d.games[g.id].synced = true)))
+    console.warn('[online] hra neodeslána', error.message)
+    return
+  }
+  update((d) => {
+    const r = d.games[g.id]
+    if (r) r.synced = true
+  })
+  if (data && (data as { score: number }).score !== total(g)) console.warn('[online] server spočítal jiné skóre', data)
+  delete online.histograms[g.day]
+  delete online.stats[g.day]
+  set({})
+}
+
+export async function flushPending() {
+  if (!sb || !online.session) return
+  const s = getState()
+  for (const g of Object.values(s.games)) if (g.mode === 'daily' && g.finishedAt && !g.synced) await submitGame(g)
+
+  const reports = s.reports.filter((r) => !r.sent)
+  if (reports.length) {
+    const { error } = await sb.from('reports').insert(reports.map((r) => ({ user_id: online.session!.user.id, qid: r.qid, input: r.text.slice(0, 80), kind: r.kind })))
+    if (!error) update((d) => d.reports.forEach((r) => (r.sent = true)))
+  }
+  const sugg = s.suggestions.filter((x) => !x.sent)
+  if (sugg.length) {
+    const { error } = await sb.from('suggestions').insert(sugg.map((x) => ({ user_id: online.session!.user.id, text: x.text.slice(0, 300) })))
+    if (!error) update((d) => d.suggestions.forEach((x) => (x.sent = true)))
+  }
+  const ratings = Object.entries(s.ratings).filter(([k]) => /^d\d+$/.test(k) && !s.ratingsSent?.includes(k))
+  if (ratings.length) {
+    const { error } = await sb.from('ratings').upsert(ratings.map(([k, v]) => ({ user_id: online.session!.user.id, day: +k.slice(1), rating: v })))
+    if (!error) update((d) => void (d.ratingsSent = [...new Set([...(d.ratingsSent ?? []), ...ratings.map(([k]) => k)])]))
+  }
+  await pushSave()
+}
+
+let saveTimer = 0
+/** Záloha postupu na server (jen pro hráče s účtem – anonymní ji nepotřebují). */
+export async function pushSave() {
+  if (!sb || !online.session || online.anonymous) return
+  const { settings: _settings, ...rest } = getState()
+  await sb.from('saves').upsert({ user_id: online.session.user.id, state: rest, updated_at: new Date().toISOString() })
+}
+export function schedulePush() {
+  clearTimeout(saveTimer)
+  saveTimer = window.setTimeout(() => void pushSave(), 3000)
+}
+
+async function pullSave() {
+  if (!sb || !online.session) return
+  const { data } = await sb.from('saves').select('state').eq('user_id', online.session.user.id).maybeSingle()
+  if (!data?.state) return
+  const remote = data.state as Partial<State>
+  update((d) => {
+    for (const [id, g] of Object.entries(remote.games ?? {})) {
+      const mine = d.games[id]
+      if (!mine || (!mine.finishedAt && g.finishedAt)) d.games[id] = { ...g, synced: true }
+    }
+    d.unlimitedCount = Math.max(d.unlimitedCount, remote.unlimitedCount ?? 0)
+    for (const [k, v] of Object.entries(remote.creatures ?? {})) d.creatures[k] = Math.min(d.creatures[k] ?? Infinity, v)
+    d.ratings = { ...(remote.ratings ?? {}), ...d.ratings }
+    d.seenCreatures = [...new Set([...d.seenCreatures, ...(remote.seenCreatures ?? [])])]
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Statistiky
+// ---------------------------------------------------------------------------
+
+/** Podíl hráčů se stejnou odpovědí, nebo null (offline / málo hráčů). */
+export async function fetchShare(day: number, qid: string, canonical: string): Promise<number | null> {
+  if (!sb || !online.session || day < 1) return null
+  const { data, error } = await sb.rpc('answer_share', { p_day: day, p_qid: qid, p_canonical: canonical })
+  if (error || !data) return null
+  const { count, total: tot } = data as { count: number; total: number }
+  // Vlastní odpověď ještě není na serveru, tak ji připočteme.
+  return tot + 1 >= MIN_PLAYERS ? (count + 1) / (tot + 1) : null
+}
+
+const loading = new Set<string>()
+
+export function loadDayStats(day: number) {
+  if (!sb || day < 1 || day in online.stats || loading.has('s' + day)) return
+  loading.add('s' + day)
+  void (async () => {
+    await startOnline()
+    const { data } = await sb.rpc('day_stats', { p_day: day })
+    loading.delete('s' + day)
+    if (!data) return set({ stats: { ...online.stats, [day]: null } })
+    const raw = data as { players: number; answers: { qid: string; canonical: string | null; tier: number; count: number }[] }
+    const counts = new Map<string, Map<string, { count: number; tier: number }>>()
+    const totals = new Map<string, number>()
+    for (const a of raw.answers) {
+      if (!counts.has(a.qid)) counts.set(a.qid, new Map())
+      counts.get(a.qid)!.set(a.canonical ?? '', { count: a.count, tier: a.tier })
+      totals.set(a.qid, (totals.get(a.qid) ?? 0) + a.count)
+    }
+    set({ stats: { ...online.stats, [day]: raw.players >= MIN_PLAYERS ? { players: raw.players, counts, totals } : null } })
+  })()
+}
+
+export function loadHistogram(day: number) {
+  if (!sb || day < 1 || day in online.histograms || loading.has('h' + day)) return
+  loading.add('h' + day)
+  void (async () => {
+    await startOnline()
+    const { data } = await sb.rpc('day_histogram', { p_day: day })
+    loading.delete('h' + day)
+    if (data) set({ histograms: { ...online.histograms, [day]: data as Histogram } })
+  })()
+}
+
+/** Skutečný podíl odpovědi v daném dni, nebo null. */
+export function realShare(st: DayStats | null | undefined, qid: string, canonical: string): number | null {
+  if (!st) return null
+  const tot = st.totals.get(qid)
+  const c = st.counts.get(qid)?.get(canonical)?.count ?? 0
+  return tot ? c / tot : null
+}
+
+// ---------------------------------------------------------------------------
+// Žebříček a admin
+// ---------------------------------------------------------------------------
+
+export interface Board {
+  players: number
+  top: { rank: number; nickname: string; score: number; days: number; me: boolean }[]
+  me: { rank: number; score: number; days: number } | null
+}
+
+export async function fetchLeaderboard(scope: 'day' | 'month', day: number): Promise<Board | null> {
+  if (!sb) return null
+  await startOnline()
+  const { data, error } = await sb.rpc('leaderboard', { p_scope: scope, p_day: day, p_limit: 50 })
+  if (error) throw error
+  return data as Board
+}
+
+export interface ReportGroup {
+  qid: string
+  question: string | null
+  input: string
+  kind: string
+  count: number
+  last_at: string
+  ids: number[]
+}
+
+export async function adminData() {
+  if (!sb) return null
+  const [reports, sugg, ratings] = await Promise.all([
+    sb.rpc('admin_reports'),
+    sb.from('suggestions').select('id, text, created_at').eq('status', 'new').order('created_at', { ascending: false }).limit(200),
+    sb.rpc('admin_ratings'),
+  ])
+  if (reports.error) throw reports.error
+  return {
+    reports: (reports.data ?? []) as ReportGroup[],
+    suggestions: (sugg.data ?? []) as { id: number; text: string; created_at: string }[],
+    ratings: (ratings.data ?? []) as { day: number; avg: number; count: number }[],
+  }
+}
+
+export async function adminResolve(table: 'reports' | 'suggestions', ids: number[], status: string) {
+  if (!sb) return
+  const { error } = await sb.from(table).update({ status }).in('id', ids)
+  if (error) throw error
+}

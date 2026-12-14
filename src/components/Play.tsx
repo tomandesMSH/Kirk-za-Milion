@@ -7,6 +7,7 @@ import { ROUNDS, ROUND_SECONDS, dayNumber, hashString } from '../game/daily'
 import { match } from '../game/match'
 import { descentMs } from './Scene'
 import { sfx } from '../game/sound'
+import { fetchShare, flushPending, submitGame } from '../game/online'
 import { answerShare, formatShare } from '../game/stats'
 import { currentStreak, finishedGames, getState, total, update, useStore, type GameRecord, type Mode, type RoundRecord } from '../game/storage'
 import { go } from '../nav'
@@ -27,6 +28,8 @@ interface Reveal {
   input: string
   fuzzy: boolean
   share: number
+  /** Skutečný podíl ze serveru (jinak je share odhad). */
+  real: boolean
   flavor: string
   prevLayer: string
   newLayer: string
@@ -175,10 +178,16 @@ export default function Play({ mode, day, questions, setScene }: Props) {
         input: typed,
         fuzzy: round.fuzzy,
         share: m ? answerShare(q, m.answer) : 0,
+        real: false,
         flavor: pick(TIERS[tier].flavor, q.id + tier + day),
         prevLayer: layerAt(before).name,
         newLayer: layerAt(before + tier).name,
       })
+      if (m && day > 0) {
+        void fetchShare(day, q.id, m.answer.canonical).then((share) => {
+          if (share !== null) setReveal((r) => (r && r.canonical === m.answer.canonical ? { ...r, share, real: true } : r))
+        })
+      }
       setPhase('dropping')
       setDropTo(tier ? LINE_TOP[tier] : 30)
       const passed = LINE_TIERS.filter((t) => t <= tier)
@@ -258,6 +267,7 @@ export default function Play({ mode, day, questions, setScene }: Props) {
       }
     })
     if (fresh.length) sfx.unlockItem()
+    if (mode === 'daily') void submitGame(getState().games[id])
     go('vysledky/' + id)
   }, [id, mode])
 
@@ -288,6 +298,7 @@ export default function Play({ mode, day, questions, setScene }: Props) {
     if (!rejected) return
     update((d) => {
       d.reports.push({ qid: q.id, text: rejected, kind: 'missing', at: Date.now() })
+    void flushPending()
     })
     setReported(true)
   }
@@ -393,7 +404,7 @@ export default function Play({ mode, day, questions, setScene }: Props) {
               <span> · vrstva {reveal.newLayer}</span>
             )}
           </div>
-          {reveal.canonical && <div className="reveal-share">totéž napsalo ~{formatShare(reveal.share)} hráčů (odhad)</div>}
+          {reveal.canonical && <div className="reveal-share">totéž napsalo ~{formatShare(reveal.share)} hráčů{reveal.real ? '' : ' (odhad)'}</div>}
           <p className="reveal-flavor">{reveal.flavor}</p>
           {isNewbie && reveal.tier > 0 && <p className="hint">Čím méně lidí napíše totéž, tím hlouběji klesneš.</p>}
           <button type="button" className="btn-primary" onClick={descend} autoFocus>

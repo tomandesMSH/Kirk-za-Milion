@@ -6,7 +6,8 @@ import { SCORING_TIERS, TIERS, layerAt, type Tier } from '../data/world'
 import { dayNumber, formatCountdown, msToMidnight } from '../game/daily'
 import { dictionary } from '../game/match'
 import { logbook } from '../game/profile'
-import { answerShare, distribution, formatShare, percentileBelow } from '../game/stats'
+import { answerShare, distribution, formatShare, percentileBelow, type Distribution } from '../game/stats'
+import { MIN_PLAYERS, flushPending, loadDayStats, loadHistogram, realShare, useOnline } from '../game/online'
 import { currentStreak, total, update, useStore } from '../game/storage'
 import { go, unlimitedPath } from '../nav'
 import { BellCurve, DiveLog } from './charts'
@@ -30,7 +31,18 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
   useEffect(() => setScene({ depth: score, anchor: 0.45, probeX: 0.86 }), [score, setScene])
 
   const qs = useMemo(() => (g ? g.qids.map((q) => qById.get(q)!).filter(Boolean) : []), [g])
-  const dist = useMemo(() => (g ? distribution(g.mode === 'unlimited' ? g.id : 'den-' + g.day, qs) : null), [g, qs])
+  const net = useOnline()
+  const serverDay = g && g.mode !== 'unlimited' ? g.day : 0
+  useEffect(() => {
+    if (!serverDay) return
+    loadHistogram(serverDay)
+    loadDayStats(serverDay)
+  }, [serverDay, g?.synced])
+  const hist = serverDay ? net.histograms[serverDay] : undefined
+  const dayStats = serverDay ? net.stats[serverDay] : undefined
+  const real = !!hist && hist.players >= MIN_PLAYERS
+  const estimate = useMemo(() => (g ? distribution(g.mode === 'unlimited' ? g.id : 'den-' + g.day, qs) : null), [g, qs])
+  const dist = useMemo<Distribution | null>(() => (real && hist ? fromHistogram(hist.bins) : estimate), [real, hist, estimate])
 
   if (!g || !g.finishedAt) {
     return (
@@ -92,7 +104,7 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
         {dist && <BellCurve dist={dist} score={score} />}
         {pct !== null && (
           <div className="pct">
-            HLOUBĚJI NEŽ {pct} % HRÁČŮ <small>(odhad)</small>
+            HLOUBĚJI NEŽ {pct} % HRÁČŮ <small>{real ? `(${hist!.players} hráčů)` : '(odhad)'}</small>
           </div>
         )}
       </section>
@@ -137,7 +149,10 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
                   <span className="round-q">
                     <span className="round-question">{q.q}</span>
                     <span className="round-answer">{r.canonical ?? (r.input || '—')}</span>
-                    {mine && <span className="round-share">totéž ~{formatShare(answerShare(q, mine))} hráčů</span>}
+                    {mine && (() => {
+                      const rs = realShare(dayStats, q.id, mine.canonical)
+                      return <span className="round-share">totéž {rs !== null ? formatShare(rs) : `~${formatShare(answerShare(q, mine))}`} hráčů{rs !== null ? '' : ' (odhad)'}</span>
+                    })()}
                   </span>
                   <span className="round-pts" style={{ color: TIERS[r.tier].color }}>
                     {r.tier}
@@ -217,9 +232,13 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
                 aria-checked={s.ratings[rateKey] === n}
                 className={s.ratings[rateKey] === n ? 'on' : ''}
                 onClick={() =>
-                  update((d) => {
-                    d.ratings[rateKey] = n
-                  })
+                  {
+                    update((d) => {
+                      d.ratings[rateKey] = n
+                      d.ratingsSent = (d.ratingsSent ?? []).filter((k) => k !== rateKey)
+                    })
+                    void flushPending()
+                  }
                 }
               >
                 {n}
@@ -236,6 +255,7 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
               update((d) => {
                 d.suggestions.push({ text, at: Date.now() })
               })
+              void flushPending()
               setSuggestion('')
               setSent(true)
             }}
@@ -254,9 +274,18 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
 
       <section className="panel soon-teaser">
         <button type="button" className="link" onClick={() => go('pripravujeme')}>
-          Připravujeme: celostátní žebříček · horký brambor · párty na TV ▸
+          Připravujeme: horký brambor · párty na TV ▸
         </button>
       </section>
     </div>
   )
+}
+
+/** Rozložení ze serverových přihrádek (po 20 bodech) do tvaru, který umí graf i percentil. */
+function fromHistogram(bins: number[]): Distribution {
+  const totals: number[] = []
+  bins.forEach((n, i) => {
+    for (let k = 0; k < n; k++) totals.push(i * 20 + ((k + 0.5) / n) * 20)
+  })
+  return { totals: Float64Array.from(totals), histogram: bins, binSize: 20 }
 }

@@ -4,10 +4,6 @@ import { Logo } from './ui'
 
 const PLANNED = [
   {
-    name: 'Celostátní žebříček',
-    text: 'Denní a týdenní pořadí celého Česka s přezdívkou. Jeden účet = jeden řádek, aby bylo pořadí férové.',
-  },
-  {
     name: 'Horký brambor',
     text: 'Multiplayer pro 2–16 hráčů. Posíláte si přehřátý server se skrytým časovačem, kdo nestihne napsat platnou odpověď, vypadává. Poslední online vyhrává.',
   },

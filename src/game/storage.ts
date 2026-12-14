@@ -25,6 +25,8 @@ export interface GameRecord {
   activeRound?: number
   /** Tvorové odemčení touto hrou. */
   unlocked?: string[]
+  /** Denní hra už je na serveru. */
+  synced?: boolean
 }
 
 export interface Report {
@@ -32,6 +34,7 @@ export interface Report {
   text: string
   kind: 'missing' | 'wrong'
   at: number
+  sent?: boolean
 }
 
 export interface State {
@@ -40,7 +43,9 @@ export interface State {
   unlimitedCount: number
   settings: { sound: boolean; music: boolean; avatar: string; reduceMotion: boolean }
   ratings: Record<string, number>
-  suggestions: { text: string; at: number }[]
+  suggestions: { text: string; at: number; sent?: boolean }[]
+  /** Hodnocení, která už jsou na serveru. */
+  ratingsSent?: string[]
   reports: Report[]
   creatures: Record<string, number> // id → kdy získáno
   seenCreatures: string[]
@@ -93,7 +98,7 @@ export function update(fn: (s: State) => State | void) {
   listeners.forEach((l) => l())
 }
 
-function subscribe(l: () => void) {
+export function subscribe(l: () => void) {
   listeners.add(l)
   return () => listeners.delete(l)
 }
