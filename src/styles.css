@@ -1318,3 +1318,49 @@ button:disabled {
   min-height: 36px;
   object-fit: contain;
 }
+
+.badge-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px;
+}
+
+.badge-grid li {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0.55;
+}
+
+.badge-grid li.earned {
+  opacity: 1;
+  border-color: var(--amber-dk);
+}
+
+.badge-grid li.earned b {
+  color: var(--amber);
+}
+
+.badge-grid small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.topic-bars {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.topic-bars li {
+  display: grid;
+  grid-template-columns: 130px 1fr 92px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  margin: 6px 0;
+}
