@@ -330,4 +330,17 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Brain, Creeper, Reaper, Elk Cloner, Jerusalem, Michelangelo, CIH|chernobyl, Melissa, Nimda, Sasser, Blaster, Storm Worm, Flame, Duqu, Regin, Shamoon, Samy worm|samy',
     },
   },
+  {
+    id: 'jednotka-dat',
+    q: 'Napiš jednotku množství dat',
+    topic: 'hardware',
+    t: {
+      10: 'Bit, Bajt|byte|b, Kilobajt|kb|kilobyte, Megabajt|mb|megabyte, Gigabajt|gb|gigabyte|giga, Terabajt|tb|terabyte',
+      15: 'Mb/s|megabit za sekundu|mbps, Hertz|hz, FPS, Pixel|px, mAh',
+      30: 'Petabajt|pb|petabyte, Megabit|mbit, Kilobit|kbit, Gigabit|gbit',
+      60: 'Exabajt|eb|exabyte, Zettabajt|zb|zettabyte, Yottabajt|yb|yottabyte, Gibibajt|gib|gibibyte, Mebibajt|mib|mebibyte, Kibibajt|kib|kibibyte, Tebibajt|tib|tebibyte, Nibble|nybble, Word|slovo',
+      85: 'Ronnabajt|ronnabyte, Quettabajt|quettabyte, Oktet|octet, Dword, Qword, Sektor, Blok, Cluster|klastr, Stránka|page',
+      100: 'Shannon, Nat, Hartley|ban, Trit, Tryte, Qubit',
+    },
+  },
 ]
