@@ -292,3 +292,62 @@ button:disabled {
   gap: 4px;
   animation: slide-in 0.16s ease-out;
 }
+
+@keyframes slide-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.drawer-link {
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-link:hover {
+  color: var(--amber);
+}
+
+.drawer-link small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.drawer-foot {
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* --- logo --- */
+.logo {
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: clamp(40px, 11vw, 72px);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.22em;
+  color: var(--amber);
+  text-shadow:
+    0 4px 0 #6b4700,
+    0 0 24px rgba(255, 176, 0, 0.25);
+}
