@@ -199,3 +199,49 @@ button:disabled {
   border-color: #6b2a35;
   color: #ff8c98;
 }
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.btn-row > * {
+  flex: 1 1 auto;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+}
+
+.chip {
+  background: rgba(16, 24, 44, 0.9);
+  border: 1px solid var(--line-hi);
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.chip.on {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+/* --- horní lišta a menu --- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  pointer-events: none;
+}
