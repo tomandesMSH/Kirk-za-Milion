@@ -199,4 +199,30 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'filter-branch, filter-repo, request-pull, instaweb, bundle, fast-import, whatchanged, maintenance, range-diff, mergetool, citool, hash-object, cat-file, update-index',
     },
   },
+  {
+    id: 'js-framework',
+    q: 'Napiš JavaScriptový framework nebo knihovnu',
+    topic: 'web',
+    t: {
+      10: 'React|react.js|reactjs, Angular, Vue|vue.js|vuejs, jQuery, Next.js|next|nextjs',
+      15: 'Java, TypeScript|ts, CSS, HTML, JSON',
+      30: 'Svelte, Express|express.js, Nuxt, Three.js|threejs, Bootstrap, Redux, Lodash, D3|d3.js, Electron, Vite, Webpack, Tailwind, Node.js|node|nodejs',
+      60: 'Ember, Backbone, Remix, Astro, SolidJS|solid, Preact, Alpine.js|alpine, Gatsby, NestJS|nest, Socket.IO, Chart.js, Axios, Moment.js|moment, Mocha, Jest, Vitest, Prisma, Ionic, React Native, Qwik, Deno, Bun',
+      85: 'Knockout, Meteor, Mithril, Lit, Stencil, Aurelia, Dojo, MooTools, Prototype|prototype.js, Underscore, RxJS, Ramda, Zod, Hono, Fastify, Koa, hapi, Phaser, Babylon.js, PixiJS, Polymer, Ext JS|extjs|sencha, Riot, Inferno, htmx, Marko',
+      100: 'left-pad, is-odd, is-even, Vanilla JS|vanilla, YUI, script.aculo.us|scriptaculous, Hyperapp, Cycle.js, Ractive, Choo',
+    },
+  },
+  {
+    id: 'cesky-it',
+    q: 'Napiš českou IT firmu nebo český software či web',
+    topic: 'lide',
+    t: {
+      10: 'Seznam|seznam.cz, Avast, Alza|alza.cz, Kiwi.com|kiwi',
+      15: 'ESET, Microsoft, Škoda, Kofola',
+      30: 'JetBrains, Bohemia Interactive|bohemia, Mapy.cz|mapy, Rohlík|rohlik.cz, Warhorse Studios|warhorse, Productboard, Notino, Mall.cz|mall, AVG, Livesport|flashscore, Socialbakers|emplifi',
+      60: 'Apify, Prusa Research|prusa|průša, Kentico, Smartlook, Rossum, Mews, Twisto, Liftago, Ataccama, Slevomat, Heureka, Pilulka, CZ.NIC|cznic, Sreality, Bezrealitky',
+      85: 'Amanita Design|amanita, Madfinger Games|madfinger, SCS Software|scs, Keen Software House|keen, Pterodon, Illusion Softworks|illusion, 2K Czech, Altar Games|altar, Unicorn, Y Soft|ysoft, Dateio',
+      100: 'TESLA, Zbrojovka Brno|zbrojovka, IQ 151|iq151, Ondra, T602, Atlas.cz|atlas, Centrum.cz|centrum',
+    },
+  },
 ]
