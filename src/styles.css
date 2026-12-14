@@ -948,3 +948,56 @@ button:disabled {
   line-height: 1;
   color: #fff;
 }
+
+.score-layer {
+  color: var(--green);
+  margin-bottom: 8px;
+}
+
+.pct {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+  color: #c9d6ee;
+}
+
+.pct small {
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart .tick {
+  font-size: 9px;
+  fill: var(--muted);
+  font-family: var(--mono);
+}
+
+.chart .tick.miss {
+  font-size: 12px;
+}
+
+.chart .axis,
+.chart .grid {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+
+.chart .grid {
+  stroke-dasharray: 3 4;
+}
+
+.bell-area {
+  fill: rgba(79, 195, 247, 0.16);
+}
+
+.bell-line {
+  fill: none;
+  stroke: #4fc3f7;
+  stroke-width: 2;
+}
