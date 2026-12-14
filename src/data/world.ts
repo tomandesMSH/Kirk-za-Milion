@@ -218,6 +218,8 @@ export const FACTS: DepthFact[] = [
   { at: 112, text: 'stavový kód 418 „I’m a teapot“ byl aprílový vtip (RFC 2324)' },
   { at: 140, text: 'REST popsal Roy Fielding v disertaci v roce 2000' },
   { at: 185, text: 'Node.js představil Ryan Dahl v roce 2009' },
+  { at: 220, text: 'nejstarší web server: CERN httpd, 1990' },
+  { at: 265, text: 'relační model popsal Edgar F. Codd v roce 1970' },
 ]
 
 export const MISS_FLAVOR_REJECT = [
