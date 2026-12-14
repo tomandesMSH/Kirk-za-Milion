@@ -395,4 +395,17 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Apple Desktop Bus|adb, AUI, Token Ring, ISA, VESA Local Bus|vlb, AGP, ADC|apple display connector',
     },
   },
+  {
+    id: 'tld',
+    q: 'Napiš doménu nejvyššího řádu (třeba .cz)',
+    topic: 'site',
+    t: {
+      10: '.com, .cz, .org, .sk, .net, .eu',
+      15: '.exe, .jpg, .html, .pdf, .txt',
+      30: '.de, .uk|.co.uk, .io, .gov, .edu, .info, .ai, .us, .ru, .pl, .at, .fr, .app, .dev',
+      60: '.xyz, .online, .tv, .me, .co, .biz, .it, .es, .nl, .ch, .cn, .jp, .ua, .hu, .ca, .au, .tech, .shop, .store, .gg, .ly, .fm, .tk, .mil, .int, .site, .blog, .club, .cloud',
+      85: '.su, .arpa, .aero, .museum, .coop, .jobs, .travel, .mobi, .tel, .cat, .asia, .post, .xxx, .bot, .wtf, .lol, .ninja, .pizza, .beer, .praha, .berlin, .london, .nyc, .google, .ad, .va, .aq, .gl, .is, .nu, .ws, .to, .cc, .sh, .md, .ac, .im, .so',
+      100: '.cs, .yu, .dd, .zr, .an, .bv, .sj, .gb, .um, .tp, .onion, .local, .localhost, .test, .example, .invalid, .internal',
+    },
+  },
 ]
