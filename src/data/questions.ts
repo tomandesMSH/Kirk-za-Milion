@@ -94,4 +94,30 @@ export const QUESTIONS: QuestionDef[] = [
       100: '103, 207, 226, 402, 417, 425, 426, 508, 510, 102, 421, 423, 424, 428, 431',
     },
   },
+  {
+    id: 'procesory',
+    q: 'Napiš firmu, která navrhuje nebo vyrábí procesory',
+    topic: 'hardware',
+    t: {
+      10: 'Intel, AMD',
+      15: 'Lenovo, Dell, HP, Asus, Acer, Microsoft',
+      30: 'Apple, Qualcomm, Nvidia, Samsung, ARM',
+      60: 'MediaTek, IBM, TSMC, Texas Instruments, HiSilicon|huawei, Broadcom, Motorola, VIA, Google',
+      85: 'Cyrix, Zilog, MOS Technology|mos, Rockchip, Allwinner, SiFive, Loongson, Transmeta, Marvell, Microchip, Atmel, NXP, STMicroelectronics, Fujitsu, Ampere',
+      100: 'Tesla, Unisoc|spreadtrum, MCST|elbrus, Hitachi, DEC|digital equipment, Sun Microsystems|sun, Groq, Cerebras',
+    },
+  },
+  {
+    id: 'opensource',
+    q: 'Napiš open-source projekt',
+    topic: 'nastroje',
+    t: {
+      10: 'Linux, Firefox, VLC, Android, LibreOffice, Git',
+      15: 'GitHub, Wikipedie|wikipedia, ChatGPT, Stack Overflow',
+      30: 'Python, Blender, GIMP, Ubuntu, WordPress, React, Node.js|node|nodejs, Kubernetes|k8s, VS Code|vscode|visual studio code, Chromium, Apache',
+      60: 'PostgreSQL|postgres, Docker, OBS Studio|obs, Audacity, Thunderbird, Vim, Krita, Godot, Inkscape, Signal, Rust, KeePass, 7-Zip|7zip, Nextcloud, Home Assistant',
+      85: 'Emacs, FFmpeg, curl, SQLite, Nginx, Redis, OpenSSL, Bitwarden, Jellyfin, Mastodon, Grafana, Arduino, Qt, GNOME, KDE',
+      100: 'Doom, BusyBox, Pi-hole, ImageMagick, Gitea, Forgejo, coreutils, NetHack, OpenTTD, 0 A.D., SuperTuxKart',
+    },
+  },
 ]
