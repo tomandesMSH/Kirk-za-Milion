@@ -215,6 +215,9 @@ export const FACTS: DepthFact[] = [
   { at: 28, text: 'okna a ikony ukázal už Xerox Alto v roce 1973' },
   { at: 52, text: 'první web běží od roku 1991 na info.cern.ch' },
   { at: 78, text: 'JavaScript vznikl v roce 1995 zhruba za 10 dní' },
+  { at: 112, text: 'stavový kód 418 „I’m a teapot“ byl aprílový vtip (RFC 2324)' },
+  { at: 140, text: 'REST popsal Roy Fielding v disertaci v roce 2000' },
+  { at: 185, text: 'Node.js představil Ryan Dahl v roce 2009' },
 ]
 
 export const MISS_FLAVOR_REJECT = [
