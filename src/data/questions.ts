@@ -54,4 +54,17 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Brainfuck, Whitespace, Malbolge, Befunge, LOLCODE, Piet, Shakespeare, INTERCAL, APL, Forth, Simula, ALGOL, Karel',
     },
   },
+  {
+    id: 'linux-prikaz',
+    q: 'Napiš linuxový příkaz',
+    topic: 'systemy',
+    t: {
+      10: 'ls, cd, sudo, rm, mkdir, cp, mv, cat',
+      15: 'rm -rf|rm -rf /, dir, cls, ipconfig',
+      30: 'grep, chmod, pwd, touch, echo, man, apt|apt-get, nano, vim|vi, top, ping, ssh, find, kill, clear, exit',
+      60: 'chown, tar, curl, wget, ps, df, du, head, tail, less, sed, awk, htop, history, whoami, systemctl, ln, mount, nohup, which',
+      85: 'xargs, tee, rsync, dd, lsof, strace, crontab, journalctl, uname, umask, nc|netcat, tmux, screen, dmesg, iptables, sort, uniq, wc, diff, chroot',
+      100: 'tac, yes, cowsay, sl, fortune, rev, factor, shuf, nl, banner, lolcat, cmatrix',
+    },
+  },
 ]
