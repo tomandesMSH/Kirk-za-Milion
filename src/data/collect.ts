@@ -253,4 +253,43 @@ export const CREATURES: Creature[] = [
     sprite: bug('#ff8a1f'),
     check: (c) => c.rounds.some((r) => r.tier >= 60 && r.timeMs >= 22_000),
   },
+  {
+    id: 'spaghetti',
+    name: 'Špagetový kód',
+    line: 'Všechno souvisí se vším. Nikdo neví proč.',
+    how: 'Získej v jedné hře 3× Copy-paste.',
+    sprite: bug('#d4a72c'),
+    check: (c) => c.rounds.filter((r) => r.tier === 15).length >= 3,
+  },
+  {
+    id: 'heisenbug',
+    name: 'Heisenbug',
+    line: 'Jakmile se na něj podíváš, zmizí.',
+    how: 'Získej 85+ bodů, když už jsi v Kernelu nebo hlouběji.',
+    sprite: bug('#c58cff'),
+    check: (c) => {
+      let acc = 0
+      for (const r of c.rounds) {
+        if (acc >= 410 && r.tier >= 85) return true
+        acc += r.tier
+      }
+      return false
+    },
+  },
+  {
+    id: 'zero-day',
+    name: 'Zero-day',
+    line: 'Nikdo o něm neví. Kromě tebe.',
+    how: 'Najdi perlu (odpověď za 100 bodů).',
+    sprite: bug('#ffb000', '#0b1020'),
+    check: (c) => c.rounds.some((r) => r.tier === 100),
+  },
+  {
+    id: 'fork-bomba',
+    name: 'Fork bomba',
+    line: ':(){ :|:& };: — množí se, dokud nespadne celý stroj.',
+    how: 'Ve všech 7 kolech aspoň 30 bodů.',
+    sprite: bug('#ff4d5e'),
+    check: (c) => c.rounds.length === 7 && c.rounds.every((r) => r.tier >= 30),
+  },
 ]
