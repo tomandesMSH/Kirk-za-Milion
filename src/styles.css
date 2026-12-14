@@ -402,6 +402,19 @@ button:disabled {
   font-size: 13px;
 }
 
+/* Texty přímo na scéně (bez panelu): světlejší barva a tmavý obrys, ať jsou čitelné i na světle modrém nebi. */
+.home > .lead,
+.home > .muted,
+.home > .foot,
+.home > .soon-link {
+  color: #c9d6ee;
+  text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg), 0 1px 2px var(--bg);
+}
+
+.home > .lead {
+  color: var(--text);
+}
+
 .home .play-btn,
 .home-done {
   margin-top: 14px;
@@ -529,7 +542,6 @@ button:disabled {
   margin-top: 18px;
   font-size: 11px;
   color: var(--muted);
-  opacity: 0.8;
 }
 
 /* --- hra --- */
@@ -1786,10 +1798,12 @@ button:disabled {
 .app-version {
   position: fixed;
   right: calc(8px + env(safe-area-inset-right));
-  bottom: calc(6px + env(safe-area-inset-bottom));
+  bottom: calc(4px + env(safe-area-inset-bottom));
   z-index: 5;
   font: 400 10px/1 'JetBrains Mono', monospace;
-  color: rgba(230, 236, 255, 0.5);
+  color: var(--muted);
+  background: rgba(11, 16, 32, 0.8);
+  padding: 4px 6px;
   pointer-events: none;
   user-select: none;
 }
@@ -1798,10 +1812,12 @@ button:disabled {
 .legal-link {
   position: fixed;
   left: calc(10px + env(safe-area-inset-left));
-  bottom: calc(6px + env(safe-area-inset-bottom));
+  bottom: calc(4px + env(safe-area-inset-bottom));
   z-index: 5;
   font: 400 11px/1 var(--mono);
-  color: var(--muted);
+  color: #c9d6ee;
+  background: rgba(11, 16, 32, 0.8);
+  padding: 4px 6px;
 }
 
 .legal-link:hover,

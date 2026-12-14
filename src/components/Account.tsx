@@ -57,6 +57,9 @@ export default function Account() {
               {mode === 'link' ? 'PŘIPOJIT' : 'POSLAT ODKAZ'}
             </button>
           </div>
+          <small className="muted">
+            Odesláním souhlasíš se <a href="#/soukromi">zásadami ochrany soukromí</a>. Pod 15 let jen se souhlasem rodiče.
+          </small>
           <button type="button" className="link" onClick={() => (setMode(mode === 'link' ? 'login' : 'link'), setMsg(null))}>
             {mode === 'link' ? 'Už máš účet? Přihlásit se' : 'Zpět na připojení e-mailu'}
           </button>

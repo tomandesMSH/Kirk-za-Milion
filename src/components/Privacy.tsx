@@ -4,6 +4,7 @@ import { Logo } from './ui'
 
 const OPERATOR = 'tomandesMSH'
 const OPERATOR_URL = 'https://github.com/tomandesMSH'
+const CONTACT = 'tomandesmsh@gmail.com'
 
 /** Soukromí a podmínky. Kotva #/soukromi/smazani skočí rovnou na mazání údajů. */
 export default function Privacy({ setScene, section }: { setScene: SetScene; section?: string }) {
@@ -18,6 +19,7 @@ export default function Privacy({ setScene, section }: { setScene: SetScene; sec
       {OPERATOR}
     </a>
   )
+  const mail = <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
 
   return (
     <div className="page legal">
@@ -25,7 +27,7 @@ export default function Privacy({ setScene, section }: { setScene: SetScene; sec
         <Logo small />
         <h1>SOUKROMÍ A PODMÍNKY</h1>
         <p className="muted">
-          Kirk za Milion je denní hra pro ajťáky. Provozuje ji {op}. Ukládáme jen to, co hra potřebuje ke svému chodu.
+          Kirk za Milion je denní hra pro ajťáky. Provozuje ji {op}, kontakt: {mail}. Ukládáme jen to, co hra potřebuje ke svému chodu.
         </p>
       </header>
 
@@ -61,21 +63,24 @@ export default function Privacy({ setScene, section }: { setScene: SetScene; sec
         <p>
           Když v profilu připojíš e-mail, uložíme ho k účtu a pošleme na něj přihlašovací odkaz. Díky tomu se dostaneš ke svému postupu
           i z jiného zařízení. Nic jiného ti neposíláme. E-maily odesílá služba Brevo. Právním základem je tvůj souhlas: připojení
-          e-mailu můžeš kdykoli zrušit smazáním účtu.
+          e-mailu můžeš kdykoli zrušit smazáním účtu. Pokud ti ještě nebylo 15 let, připoj e-mail jen se souhlasem rodiče.
         </p>
       </section>
 
       <section className="panel">
         <h2>SLUŽBY, KTERÉ HRA POUŽÍVÁ</h2>
         <ul>
-          <li>Cloudflare Pages: provoz webu.</li>
+          <li>Cloudflare Pages: provoz webu (síť serverů po celém světě, firma z USA).</li>
           <li>Cloudflare Turnstile: při založení anonymního účtu neviditelně ověří, že nejsi skript.</li>
           <li>Cloudflare Web Analytics: počet návštěv bez cookies a bez sledování jednotlivců.</li>
-          <li>Supabase: databáze a přihlašování.</li>
-          <li>Brevo: odesílání přihlašovacích e-mailů.</li>
-          <li>Google Fonts: písma hry. Prohlížeč si je stahuje ze serverů Googlu, který přitom vidí tvoji IP adresu.</li>
+          <li>Supabase: databáze a přihlašování. Data jsou uložená v EU (Irsko).</li>
+          <li>Brevo: odesílání přihlašovacích e-mailů (firma z EU, Francie).</li>
         </ul>
-        <p className="muted">U každé z nich platí i její vlastní zásady ochrany soukromí.</p>
+        <p className="muted">
+          Písma jsou součástí hry, nic se nestahuje od Googlu ani jiných třetích stran. U služeb výše platí i jejich vlastní zásady
+          ochrany soukromí. Pokud se údaje dostanou mimo EU, jde to podle standardních smluvních doložek nebo rámce EU–USA pro ochranu
+          údajů.
+        </p>
       </section>
 
       <section className="panel" id="smazani">
@@ -89,7 +94,7 @@ export default function Privacy({ setScene, section }: { setScene: SetScene; sec
             <b>Jen prohlížeč:</b> v nastavení prohlížeče vymaž data stránky kirk.tomandes.eu. Na serveru ale zůstane anonymní účet s výsledky,
             které už nebudeš mít jak smazat. Proto radši použij tlačítko výše.
           </li>
-          <li>Jinak se ozvi přes {op} a údaje smažu ručně.</li>
+          <li>Jinak napiš na {mail} a údaje smažu ručně.</li>
         </ul>
         <p>
           Údaje uchováváme, dokud účet nesmažeš. Máš právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování,

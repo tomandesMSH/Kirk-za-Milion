@@ -58,7 +58,13 @@ function fresh(): State {
     v: 1,
     games: {},
     unlimitedCount: 0,
-    settings: { sound: true, music: false, avatar: 'kurzor', reduceMotion: false },
+    settings: {
+      sound: true,
+      music: false,
+      avatar: 'kurzor',
+      // Kdo má v systému zapnuté „omezit pohyb“, začne s klidnějším pozadím.
+      reduceMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    },
     ratings: {},
     suggestions: [],
     reports: [],
