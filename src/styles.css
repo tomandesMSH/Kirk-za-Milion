@@ -925,3 +925,26 @@ button:disabled {
   gap: 4px;
   margin-top: 8px;
 }
+
+.page-head h1 {
+  font-family: var(--pixel);
+  font-size: 28px;
+  margin: 4px 0 0;
+  letter-spacing: 0.04em;
+}
+
+.page-head p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.score-panel {
+  text-align: center;
+}
+
+.big-score {
+  font-family: var(--pixel);
+  font-size: 88px;
+  line-height: 1;
+  color: #fff;
+}
