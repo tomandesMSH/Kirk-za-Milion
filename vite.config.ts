@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import pkg from './package.json' with { type: 'json' }
 
-// Verze v rohu obrazovky: „version 0.2.3 (commit abc1234)“. Základ je verze z package.json, poslední číslo
+// Verze v rohu obrazovky: „version 0.2.3 (commit 123 abc1234)“. Základ je verze z package.json, poslední číslo
 // se navíc zvedá s každým commitem od chvíle, kdy se verze v package.json naposledy změnila.
 function appVersion(): string {
   // Bez shellu, ať se argumenty s uvozovkami předají stejně na Windows i na Linuxu (Cloudflare).
@@ -22,7 +22,10 @@ function appVersion(): string {
   const bump = git('log', '-1', '--format=%H', `-S"version": "${pkg.version}"`, '--', 'package.json')
   const since = bump ? Number(git('rev-list', '--count', `${bump}..HEAD`)) || 0 : 0
   const version = `${major}.${minor}.${patch + since}`
-  return hash ? `version ${version} (commit ${hash})` : `version ${version}`
+  // Pořadové číslo commitu v historii (bez historie z Cloudflare by chybělo, pak jen hash).
+  const count = git('rev-list', '--count', 'HEAD')
+  const commit = [count, hash].filter(Boolean).join(' ')
+  return commit ? `version ${version} (commit ${commit})` : `version ${version}`
 }
 
 export default defineConfig({
