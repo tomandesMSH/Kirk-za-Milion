@@ -25,22 +25,36 @@ npm run check-data   # kontrola slovníků odpovědí
 - **Měsíční Wrapped** v kartách s obrázkem ke sdílení.
 - **Zvuky a hudba** syntetizované přes Web Audio.
 
-## Stav: zatím bez serveru
+## Backend (Supabase)
 
-Vše se ukládá do `localStorage`. Podíly hráčů a rozložení skóre jsou **odhad** z pořadí ve slovníku (v UI označeno). Nahlášené chybějící odpovědi a návrhy otázek čekají lokálně na odeslání.
+Bez nastavení hra běží offline a statistiky jen odhaduje. Se serverem přibude:
 
-Připraveno na backend:
+- skutečné podíly odpovědí a „hlouběji než X % hráčů“ (od 20 hráčů za den, do té doby odhad),
+- denní a měsíční žebříček s přezdívkami,
+- hlášení chybějících odpovědí, návrhy otázek a hodnocení dní na server + stránka `#/admin`,
+- anonymní hráč bez registrace, volitelně s e-mailem (záloha postupu a přenos mezi zařízeními).
 
-- celostátní žebříček,
-- horký brambor (multiplayer 2–16 hráčů se skrytým časovačem),
-- párty na TV (televize + mobily přes QR kód).
+Nastavení:
+
+1. Založ projekt na [supabase.com](https://supabase.com).
+2. **Authentication → Sign In / Providers**: zapni *Allow anonymous sign-ins* a e-mail (magic link). Doporučuji zapnout i CAPTCHA proti hromadnému zakládání anonymních účtů.
+3. **Authentication → URL Configuration**: přidej adresu hry (a `http://localhost:5173/`) do *Redirect URLs*.
+4. Spusť v **SQL Editoru** `supabase/migrations/20261214000000_init.sql` a pak `supabase/seed.sql`.
+5. Zkopíruj `.env.example` do `.env` a doplň URL a anon key z **Project Settings → API**.
+6. Admin: v profilu hry najdi „ID hráče“ a v SQL Editoru spusť `insert into public.admins values ('<ID>');`
+
+Po každé změně otázek spusť `npm run db:seed` a nový `supabase/seed.sql` nahraj znovu. Seed nic nemaže a rozpis už existujících dnů nepřepisuje.
+
+Bezpečnost: všechny tabulky mají RLS. Hry se zapisují jen funkcí `submit_daily`, která bere otázky z rozpisu a body ze slovníku na serveru. Kompletní odpovědi dne (`day_stats`) dostane hráč až po odehrání, ať se nedá opisovat.
 
 ## Struktura
 
 - `src/data/questions.ts` – otázky a slovníky (úrovně, aliasy `|`, pořadí = četnost)
 - `src/data/world.ts` – úrovně, vrstvy stacku, zajímavosti, hlášky
 - `src/data/collect.ts` – sondy a tvorové (pixel sprity)
-- `src/game/` – porovnání odpovědí, denní rozpis, odhad statistik, úložiště, profil, zvuk
+- `src/game/` – porovnání odpovědí, denní rozpis, odhad statistik, úložiště, profil, zvuk, `online.ts` (Supabase)
+- `supabase/` – migrace databáze a vygenerovaný seed
+- `scripts/gen-seed.ts` – generuje seed z otázek
 - `src/components/` – scéna (canvas), obrazovky
 
 Nové otázky: přidej položku do `QUESTIONS` a spusť `npm run check-data`. Každých 7 otázek = 1 den bez opakování.
