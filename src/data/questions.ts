@@ -460,4 +460,17 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'Hudson, CruiseControl, Capistrano, Fabric, make|makefile, cron, Cobbler',
     },
   },
+  {
+    id: 'klicove-slovo',
+    q: 'Napiš klíčové slovo z nějakého programovacího jazyka',
+    topic: 'jazyky',
+    t: {
+      10: 'if, else, for, while, return, function, int',
+      15: 'print, console.log, printf, echo, main, hello world, foo, bar',
+      30: 'class, var, let, const, public, private, void, import, def, true, false, null, new, this, static, break, continue, switch, case, try, catch',
+      60: 'do, elif, lambda, async, await, yield, throw, throws, finally, extends, implements, interface, enum, struct, package, protected, abstract, final, override, virtual, namespace, using, typeof, instanceof, in, export, default, goto, sizeof, None, self, super, pass, with, as, is, not, and, or, del, global, fn, mut, impl, match, loop, func, defer, val, fun, when',
+      85: 'volatile, extern, register, unsigned, signed, inline, constexpr, mutable, friend, template, typename, explicit, noexcept, nonlocal, assert, synchronized, transient, native, strictfp, unsafe, crate, dyn, trait, where, sealed, record, fallthrough, unless, elsif, ensure, rescue, begin, end, then, fi, esac, done, debugger, delete, readonly, declare, keyof, infer, satisfies, internal, lateinit, companion, inout, guard, deinit',
+      100: 'COMEFROM|come from, PLEASE, GOSUB, PEEK, POKE, REM, DIM, wend, auto, restrict, co_await, co_yield, thread_local, alignas',
+    },
+  },
 ]
