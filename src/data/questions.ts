@@ -225,4 +225,31 @@ export const QUESTIONS: QuestionDef[] = [
       100: 'TESLA, Zbrojovka Brno|zbrojovka, IQ 151|iq151, Ondra, T602, Atlas.cz|atlas, Centrum.cz|centrum',
     },
   },
+  {
+    id: 'port',
+    q: 'Napiš číslo síťového portu, které znáš',
+    topic: 'site',
+    num: true,
+    t: {
+      10: '80, 443, 22, 8080',
+      15: '1337, 420, 42, 65535, 65536',
+      30: '21, 25, 3306, 3000, 53, 23, 5432',
+      60: '110, 143, 3389, 27017, 6379, 8000, 8443, 5000, 1433, 993, 995, 587, 25565, 67, 68, 69, 123',
+      85: '161, 389, 636, 445, 139, 1521, 5900, 9200, 11211, 2049, 179, 514, 873, 5672, 9092, 2181, 6443, 5353, 1194, 51820, 3128, 8888, 9000',
+      100: '7, 9, 13, 17, 19, 31337, 6667, 194, 70, 79, 113, 666',
+    },
+  },
+  {
+    id: 'tla',
+    q: 'Napiš třípísmennou zkratku z IT (třeba CPU)',
+    topic: 'kultura',
+    t: {
+      10: 'CPU, GPU, RAM, USB, PDF, SSD, URL, WWW',
+      15: 'BIOS, DHCP, RAID, HTTP, HTML, JSON, CRUD, SaaS, VLAN, ICMP, CSRF, RTFM, KISS, ACID, IT, AI, UI, UX, OS, PC',
+      30: 'HDD, ROM, LAN, VPN, DNS, API, SQL, CSS, PHP, OOP, LED, FPS, IDE, CLI, GUI, PSU, ISP, FTP, SSH, TCP, UDP, XML, PNG, JPG, GIF, MP3, AWS, NFT, VGA, OCR',
+      60: 'DOM, JWT, ORM, SDK, CDN, SSL, TLS, NAT, MAC, ARP, RGB, LCD, SoC, NAS, CRM, ERP, MVC, TDD, DDD, JVM, NPM, SEO, PWA, SPA, SSR, KVM, WAN, IoT, CAD, DRM, BSD, GNU, EOF, ACK, ISO, PID, CSV, EXE, DLL',
+      85: 'ABI, BGP, CSP, XSS, DMA, FPU, MMU, TLB, IRQ, ECC, PCB, ALU, NOP, ACL, SMB, NFS, RPC, SOA, TTL, MTU, OSI, LTS, EOL, JIT, AOT, CVE, DoS, MFA, OTP, PKI, SSO, WAF, RFC, POC, MVP, SLA, SRE, BOM, UTF, CRC, LSB, MSB, LRU, DAG, BFS, DFS, AST, LLM, GAN, CNN, RNN, NLP, AGI, IRC',
+      100: 'TLA, DRY, BBS, MUD, NaN, RMS',
+    },
+  },
 ]
