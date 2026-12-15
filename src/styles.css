@@ -617,6 +617,13 @@ button:disabled {
 .play {
   position: relative;
   min-height: calc(100vh - 112px);
+  /* dvh = skutečně viditelná výška (bez klávesnice a lišt prohlížeče) */
+  min-height: calc(100dvh - 112px);
+}
+
+/* Během hry nic nepřekrývá pole pro odpověď. */
+body:has(.play) .app-meta {
+  display: none;
 }
 
 .hud {
