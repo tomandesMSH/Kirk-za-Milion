@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { SetScene } from '../App'
 import { SCORING_TIERS, TIERS } from '../data/world'
 import { dayNumber, formatCountdown, msToMidnight, questionsForDay } from '../game/daily'
@@ -23,8 +23,19 @@ export default function Home({ setScene }: { setScene: SetScene }) {
   const inProgress = !!game && !finished && game.rounds.length > 0
   const streak = currentStreak(s, today)
 
-  // Na úzkém displeji je hlavní panel scény výš (hned pod tlačítky), aby se nekryl s nadpisem.
-  useEffect(() => setScene({ depth: 0, anchor: matchMedia('(max-width: 560px)').matches ? 0.13 : 0.26 }), [setScene])
+  // Hlavní panel scény (lišta se START) má být těsně nad nadpisem, ať je obrazovka jakákoli.
+  const titleRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = titleRef.current
+      if (!el) return
+      const top = el.getBoundingClientRect().top + window.scrollY
+      setScene({ depth: 0, anchor: Math.max(0.05, (top - 34) / window.innerHeight) })
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [setScene])
 
   // „Včera“: perla a nejčastější odpověď ze včerejška
   const yDay = today - 1
@@ -56,16 +67,17 @@ export default function Home({ setScene }: { setScene: SetScene }) {
 
   return (
     <div className="home">
-      <div className="home-title">
+      <div className="home-title" ref={titleRef}>
         <Logo />
         <sup className="day-no">#{today}</sup>
       </div>
-      <p className="lead">Napiš odpověď, na kterou ostatní ajťáci nepřijdou.</p>
-      <p className="muted">7 otázek z IT · 25 sekund · od UI až ke křemíku</p>
-
-      <button type="button" className="link" onClick={() => setRules((r) => !r)} aria-expanded={rules}>
-        {rules ? 'Skrýt pravidla' : 'Pravidla'}
-      </button>
+      <div className="home-intro">
+        <p className="lead">Napiš odpověď, na kterou ostatní ajťáci nepřijdou.</p>
+        <p className="muted">7 otázek z IT · 25 sekund · od UI až ke křemíku</p>
+        <button type="button" className="link" onClick={() => setRules((r) => !r)} aria-expanded={rules}>
+          {rules ? 'Skrýt pravidla' : 'Pravidla'}
+        </button>
+      </div>
       {rules && (
         <section className="panel rules">
           <p>

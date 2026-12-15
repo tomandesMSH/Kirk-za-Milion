@@ -402,17 +402,36 @@ button:disabled {
   font-size: 13px;
 }
 
-/* Texty přímo na scéně (bez panelu): světlejší barva a tmavý obrys, ať jsou čitelné i na světle modrém nebi. */
-.home > .lead,
-.home > .muted,
+/* Texty na scéně mají tmavý podklad, ať vystoupí z pestrého pozadí. */
+.home-intro,
 .home > .foot,
 .home > .soon-link {
-  color: #c9d6ee;
-  text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg), 0 1px 2px var(--bg);
+  background: rgba(11, 16, 32, 0.82);
+  border: 1px solid var(--line);
 }
 
-.home > .lead {
+.home-intro {
+  margin-top: 12px;
+  padding: 10px 16px 8px;
+}
+
+.home-intro .lead {
+  margin-top: 0;
   color: var(--text);
+}
+
+.home-intro .muted {
+  color: #c9d6ee;
+}
+
+.home > .soon-link {
+  padding: 6px 10px;
+  color: #c9d6ee;
+}
+
+.home > .foot {
+  padding: 6px 10px;
+  color: #c9d6ee;
 }
 
 .home .play-btn,
@@ -1519,6 +1538,9 @@ button:disabled {
 
   .home {
     padding-top: calc(13vh - 20px);
+  }
+  .home-intro {
+    padding: 8px 10px 6px;
   }
   .home-links {
     grid-template-columns: repeat(2, 1fr);
