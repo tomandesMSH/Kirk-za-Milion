@@ -891,6 +891,9 @@ body:has(.play) .app-meta {
 .reject {
   max-width: 560px;
   width: 100%;
+  background: rgba(9, 14, 28, 0.92);
+  border: 1px solid var(--line);
+  padding: 6px 10px;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
@@ -1586,6 +1589,30 @@ body:has(.play) .app-meta {
   }
   .big-score {
     font-size: 72px;
+  }
+}
+
+/* Nízká obrazovka (telefon s otevřenou klávesnicí): otázka i pole pro odpověď se musí vejít nad sebe. */
+@media (max-height: 560px) {
+  .q-card {
+    margin-top: 58px;
+    padding: 8px 12px;
+  }
+  .q-text {
+    font-size: 17px;
+    margin: 4px 0 0;
+  }
+  .q-hint,
+  .reject .hint {
+    display: none;
+  }
+  .answer-dock {
+    padding-top: 4px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .reject {
+    font-size: 12px;
+    margin-bottom: 6px;
   }
 }
 
