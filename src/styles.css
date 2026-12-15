@@ -30,7 +30,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -1210,12 +1211,18 @@ body:has(.play) .app-meta {
   height: 38px;
   background: #0a1122;
   border: 2px solid var(--line-hi);
-  font-weight: 800;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
 }
 
 .rating button.on {
-  background: var(--amber);
-  color: #17110a;
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.rating button:hover,
+.rating button:focus-visible {
   border-color: var(--amber);
 }
 
@@ -1232,12 +1239,48 @@ body:has(.play) .app-meta {
   gap: 8px;
 }
 
-.suggest input {
+.suggest input,
+.suggest textarea {
   flex: 1;
   min-width: 0;
   background: #070c18;
   border: 2px solid var(--line-hi);
   padding: 8px 10px;
+}
+
+.suggest textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.suggest-row.end {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.feedback .source {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips button {
+  background: #0a1122;
+  border: 2px solid var(--line-hi);
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.chips button.on {
+  background: var(--amber);
+  color: #17110a;
+  border-color: var(--amber);
 }
 
 .unlocked {

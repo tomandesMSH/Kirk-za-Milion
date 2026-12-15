@@ -48,7 +48,7 @@ export default function Privacy({ setScene, section }: { setScene: SetScene; sec
             Neuznané pokusy si pamatujeme, abychom mohli doplňovat slovníky. Ve statistikách se z nich počítají jen souhrnná čísla.
           </li>
           <li>přezdívku, pokud si ji zvolíš. Spolu se skóre ji v žebříčku vidí všichni.</li>
-          <li>co sám pošleš: nahlášenou odpověď, návrh otázky, hodnocení dne.</li>
+          <li>co sám pošleš: nahlášenou odpověď, návrh otázky, hodnocení a komentář ke dni, odkud ses o hře dozvěděl.</li>
           <li>zálohu postupu, aby šel přenést mezi zařízeními.</li>
           <li>e-mail, jen když ho k účtu připojíš (viz níže).</li>
         </ul>

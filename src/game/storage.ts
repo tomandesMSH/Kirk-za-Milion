@@ -44,8 +44,12 @@ export interface State {
   settings: { sound: boolean; music: boolean; avatar: string; reduceMotion: boolean }
   ratings: Record<string, number>
   suggestions: { text: string; at: number; sent?: boolean }[]
-  /** Hodnocení, která už jsou na serveru. */
+  /** Komentáře ke dnům (stejné klíče jako ratings). */
+  ratingComments?: Record<string, string>
+  /** Hodnocení a komentáře, které už jsou na serveru. */
   ratingsSent?: string[]
+  /** Odkud se hráč o hře dozvěděl. */
+  source?: { id: string; detail?: string; sent?: boolean }
   reports: Report[]
   creatures: Record<string, number> // id → kdy získáno
   seenCreatures: string[]

@@ -19,7 +19,7 @@ npm test             # testy (normalizace, rozpis, slovníky, serverové funkce 
 - **Denní ponor**: 7 otázek × 25 s, jeden pokus denně, série dní. Obnovení stránky uprostřed kola se počítá jako timeout.
 - **Bodování podle vzácnosti**: Intern 10 · Copy-paste 15 (chytrácká / napůl sedící odpověď) · Junior 30 · Senior 60 · Architekt 85 · 10x engineer 100.
 - **Tolerantní porovnání na serveru**: bez diakritiky, aliasy, drobné překlepy, čísla (porty, HTTP kódy) a klávesové zkratky.
-- **Výsledky**: rozložení skóre („hlouběji než X % hráčů“), graf ponoru po kolech, všechny odpovědi ke každé otázce, kopírování výsledku, obrázek do stories, hodnocení 1–5 a návrh otázky.
+- **Výsledky**: rozložení skóre („hlouběji než X % hráčů“), graf ponoru po kolech, všechny odpovědi ke každé otázce, kopírování výsledku, obrázek do stories, nepovinné hodnocení (1–5 hvězdiček, komentář, odkud ses o hře dozvěděl) a návrh otázky.
 - **„Včera“** na úvodu: nejčastější odpověď a perla ke včerejším otázkám.
 - **Nekonečný režim** a **archiv** starších dní (nepočítají se do série).
 - **Profil**: deník, typ hráče, sondy odemykané sérií, sbírka tvorů (bugů) za úspěchy, odznaky, statistiky podle témat.

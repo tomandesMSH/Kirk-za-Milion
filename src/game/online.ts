@@ -267,10 +267,27 @@ export async function flushPending() {
     const { error } = await sb.from('suggestions').insert(sugg.map((x) => ({ user_id: online.session!.user.id, text: x.text.slice(0, 300) })))
     if (!error) update((d) => d.suggestions.forEach((x) => (x.sent = true)))
   }
-  const ratings = Object.entries(s.ratings).filter(([k]) => /^d\d+$/.test(k) && !s.ratingsSent?.includes(k))
-  if (ratings.length) {
-    const { error } = await sb.from('ratings').upsert(ratings.map(([k, v]) => ({ user_id: online.session!.user.id, day: +k.slice(1), rating: v })))
-    if (!error) update((d) => void (d.ratingsSent = [...new Set([...(d.ratingsSent ?? []), ...ratings.map(([k]) => k)])]))
+  const comments = s.ratingComments ?? {}
+  const rateKeys = [...new Set([...Object.keys(s.ratings), ...Object.keys(comments)])].filter(
+    (k) => /^d\d+$/.test(k) && !s.ratingsSent?.includes(k) && (s.ratings[k] || comments[k]),
+  )
+  if (rateKeys.length) {
+    const now = new Date().toISOString()
+    const { error } = await sb.from('ratings').upsert(
+      rateKeys.map((k) => ({
+        user_id: online.session!.user.id,
+        day: +k.slice(1),
+        rating: s.ratings[k] ?? null,
+        comment: comments[k]?.slice(0, 500) || null,
+        updated_at: now,
+      })),
+    )
+    if (!error) update((d) => void (d.ratingsSent = [...new Set([...(d.ratingsSent ?? []), ...rateKeys])]))
+  }
+  if (s.source && !s.source.sent) {
+    const src = s.source
+    const { error } = await sb.from('sources').upsert({ user_id: online.session.user.id, source: src.id, detail: src.detail?.slice(0, 100) || null })
+    if (!error) update((d) => void (d.source && d.source.id === src.id && d.source.detail === src.detail && (d.source.sent = true)))
   }
   await pushSave()
 }
@@ -300,6 +317,8 @@ async function pullSave() {
     d.unlimitedCount = Math.max(d.unlimitedCount, remote.unlimitedCount ?? 0)
     for (const [k, v] of Object.entries(remote.creatures ?? {})) d.creatures[k] = Math.min(d.creatures[k] ?? Infinity, v)
     d.ratings = { ...(remote.ratings ?? {}), ...d.ratings }
+    d.ratingComments = { ...(remote.ratingComments ?? {}), ...d.ratingComments }
+    if (!d.source && remote.source) d.source = { ...remote.source, sent: true }
     d.seenCreatures = [...new Set([...d.seenCreatures, ...(remote.seenCreatures ?? [])])]
   })
 }
@@ -436,18 +455,26 @@ export interface ReportGroup {
   ids: number[]
 }
 
+export interface AdminFeedback {
+  comments: { day: number; rating: number | null; comment: string; at: string }[]
+  sources: { source: string; count: number; details: string[] }[]
+}
+
 export async function adminData() {
   if (!sb) return null
-  const [reports, sugg, ratings] = await Promise.all([
+  const [reports, sugg, ratings, feedback] = await Promise.all([
     sb.rpc('admin_reports'),
     sb.from('suggestions').select('id, text, created_at').eq('status', 'new').order('created_at', { ascending: false }).limit(200),
     sb.rpc('admin_ratings'),
+    sb.rpc('admin_feedback'),
   ])
   if (reports.error) throw reports.error
   return {
     reports: (reports.data ?? []) as ReportGroup[],
     suggestions: (sugg.data ?? []) as { id: number; text: string; created_at: string }[],
-    ratings: (ratings.data ?? []) as { day: number; avg: number; count: number }[],
+    ratings: (ratings.data ?? []) as { day: number; avg: number | null; count: number; comments?: number }[],
+    comments: ((feedback.data as AdminFeedback | null)?.comments ?? []) as AdminFeedback['comments'],
+    sources: ((feedback.data as AdminFeedback | null)?.sources ?? []) as AdminFeedback['sources'],
   }
 }
 

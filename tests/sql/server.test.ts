@@ -182,6 +182,38 @@ describe('koncepty otázek', () => {
   })
 })
 
+describe('zpětná vazba', () => {
+  it('hvězdičky i komentář jsou nepovinné, ale prázdný řádek ne', async () => {
+    await as(A, 'insert into public.ratings (day, rating) values (1, 4)')
+    await as(A, "insert into public.ratings (day, comment) values (2, 'super otázky')")
+    await as(B, "insert into public.ratings (day, rating, comment) values (1, 2, 'těžké')")
+    await expect(as(A, 'insert into public.ratings (day) values (3)')).rejects.toThrow()
+    await expect(as(A, `insert into public.ratings (day, comment) values (3, '${'x'.repeat(501)}')`)).rejects.toThrow()
+    const days = await rpc(ADMIN, 'admin_ratings', [])
+    expect(days.find((d: any) => d.day === 1)).toMatchObject({ count: 2, comments: 1 })
+    expect(days.find((d: any) => d.day === 2)).toMatchObject({ avg: null, count: 0, comments: 1 })
+    const fb = await rpc(ADMIN, 'admin_feedback', [])
+    expect(fb.comments.map((c: any) => c.comment).sort()).toEqual(['super otázky', 'těžké'])
+  })
+
+  it('zdroj: jeden na hráče, jen známé hodnoty, čte ho jen hráč a admin', async () => {
+    await as(A, "insert into public.sources (source, detail) values ('reddit', 'r/czech')")
+    await as(B, "insert into public.sources (source) values ('reddit')")
+    await expect(as(A, "insert into public.sources (source) values ('kamarad')")).rejects.toThrow()
+    await expect(as(B, "update public.sources set source = 'neznamo'")).rejects.toThrow()
+    await as(B, "update public.sources set source = 'kamarad'")
+    expect(await as(B, 'select source from public.sources')).toEqual([{ source: 'kamarad' }])
+    await expect(rpc(A, 'admin_feedback', [])).rejects.toThrow(/admin/)
+    const fb = await rpc(ADMIN, 'admin_feedback', [])
+    expect(fb.sources).toEqual(
+      expect.arrayContaining([
+        { source: 'reddit', count: 1, details: ['r/czech'] },
+        { source: 'kamarad', count: 1, details: [] },
+      ]),
+    )
+  })
+})
+
 describe('smazání účtu', () => {
   it('smaže hráče i všechna jeho data, admina ne', async () => {
     const C = '00000000-0000-0000-0000-00000000000c'

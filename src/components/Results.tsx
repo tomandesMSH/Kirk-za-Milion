@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { SetScene } from '../App'
 import { CREATURES } from '../data/collect'
+import { SOURCES, type SourceId } from '../data/feedback'
 import { QUESTIONS } from '../data/questions'
 import { SCORING_TIERS, TIERS, layerAt, type Tier } from '../data/world'
 import { dayNumber, formatCountdown, msToMidnight } from '../game/daily'
@@ -25,6 +26,14 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
   const [imgState, setImgState] = useState<'idle' | 'busy' | 'done' | 'err'>('idle')
   const [suggestion, setSuggestion] = useState('')
   const [sent, setSent] = useState(false)
+  const rateKey = g?.mode === 'daily' ? 'd' + g.day : null
+  const [comment, setComment] = useState(() => (rateKey && s.ratingComments?.[rateKey]) || '')
+  const [commentSent, setCommentSent] = useState(false)
+  // Otázka na zdroj zůstane vidět, dokud ji hráč na téhle obrazovce nevyplní (pak ještě s poděkováním).
+  const [sourceOpen, setSourceOpen] = useState(false)
+  const [source, setSource] = useState<SourceId | null>(null)
+  const [sourceDetail, setSourceDetail] = useState('')
+  const [sourceSent, setSourceSent] = useState(false)
 
   const score = g ? total(g) : 0
   useEffect(() => setScene({ depth: score, anchor: 0.45, probeX: 0.86 }), [score, setScene])
@@ -64,7 +73,6 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
   const lb = logbook(s)
   const tiers = g.rounds.map((r) => r.tier as Tier)
   const title = g.mode === 'daily' ? `DEN #${g.day}` : g.mode === 'archive' ? `ARCHIV · DEN #${g.day}` : 'NEKONEČNÝ REŽIM'
-  const rateKey = g.mode === 'daily' ? 'd' + g.day : null
   const unlocked = (g.unlocked ?? []).map((c) => CREATURES.find((x) => x.id === c)).filter((c): c is NonNullable<typeof c> => !!c)
 
   const shareText = () => {
@@ -225,32 +233,134 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
         )}
       </section>
 
-      {rateKey && (
-        <section className="panel feedback">
-          <h2>JAK SE TI DNES HRÁLO?</h2>
-          <div className="rating" role="radiogroup" aria-label="Hodnocení 1 až 5">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button
-                type="button"
-                key={n}
-                role="radio"
-                aria-checked={s.ratings[rateKey] === n}
-                className={s.ratings[rateKey] === n ? 'on' : ''}
-                onClick={() =>
-                  {
-                    update((d) => {
-                      d.ratings[rateKey] = n
-                      d.ratingsSent = (d.ratingsSent ?? []).filter((k) => k !== rateKey)
-                    })
-                    void flushPending()
-                  }
-                }
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-          <small className="muted">1 = nuda · 5 = paráda</small>
+      {(rateKey || !s.source || sourceOpen) && (
+      <section className="panel feedback">
+        {rateKey && (
+          <>
+            <h2>JAK SE TI DNES HRÁLO?</h2>
+            <div className="rating" role="radiogroup" aria-label="Hodnocení 1 až 5 hvězdiček">
+              {[1, 2, 3, 4, 5].map((n) => {
+                const cur = s.ratings[rateKey] ?? 0
+                return (
+                  <button
+                    type="button"
+                    key={n}
+                    role="radio"
+                    aria-checked={cur === n}
+                    aria-label={`${n} z 5`}
+                    title={`${n} z 5`}
+                    className={n <= cur ? 'on' : ''}
+                    onClick={() => {
+                      update((d) => {
+                        d.ratings[rateKey] = n
+                        d.ratingsSent = (d.ratingsSent ?? []).filter((k) => k !== rateKey)
+                      })
+                      void flushPending()
+                    }}
+                  >
+                    ★
+                  </button>
+                )
+              })}
+            </div>
+            <small className="muted">nepovinné · 1 = nuda · 5 = paráda</small>
+            <form
+              className="suggest"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const text = comment.trim()
+                if (text === (s.ratingComments?.[rateKey] ?? '')) return
+                update((d) => {
+                  const all = { ...(d.ratingComments ?? {}) }
+                  if (text) all[rateKey] = text
+                  else delete all[rateKey]
+                  d.ratingComments = all
+                  d.ratingsSent = (d.ratingsSent ?? []).filter((k) => k !== rateKey)
+                })
+                void flushPending()
+                setCommentSent(true)
+              }}
+            >
+              <label htmlFor="comment">Komentář (nepovinné)</label>
+              <textarea
+                id="comment"
+                rows={3}
+                value={comment}
+                onChange={(e) => {
+                  setComment(e.target.value)
+                  setCommentSent(false)
+                }}
+                placeholder="Co se ti líbilo, co ne, která otázka byla mimo…"
+                maxLength={500}
+              />
+              <div className="suggest-row end">
+                <small className="muted">{comment.length}/500</small>
+                <button type="submit" className="btn-secondary">
+                  ODESLAT
+                </button>
+              </div>
+              {commentSent && <small className="ok">Díky, komentář jsme uložili.</small>}
+            </form>
+          </>
+        )}
+
+        {(!s.source || sourceOpen) && (
+          <form
+            className="suggest source"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!source) return
+              const detail = sourceDetail.trim() || undefined
+              setSourceOpen(true)
+              update((d) => {
+                d.source = { id: source, detail }
+              })
+              void flushPending()
+              setSourceSent(true)
+            }}
+          >
+            <span className="label" id="source-label">
+              Jak ses o hře dozvěděl/a? <span className="muted">(nepovinné)</span>
+            </span>
+            <div className="chips" role="radiogroup" aria-labelledby="source-label">
+              {SOURCES.map((o) => (
+                <button
+                  type="button"
+                  key={o.id}
+                  role="radio"
+                  aria-checked={source === o.id}
+                  className={source === o.id ? 'on' : ''}
+                  onClick={() => {
+                    setSource(o.id)
+                    setSourceSent(false)
+                  }}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            {source && (
+              <div className="suggest-row">
+                <input
+                  value={sourceDetail}
+                  onChange={(e) => {
+                    setSourceDetail(e.target.value)
+                    setSourceSent(false)
+                  }}
+                  placeholder="upřesnění, třeba kde přesně (nepovinné)"
+                  aria-label="Upřesnění"
+                  maxLength={100}
+                />
+                <button type="submit" className="btn-secondary">
+                  ULOŽIT
+                </button>
+              </div>
+            )}
+            {sourceSent && <small className="ok">Díky! Pomůže nám to zjistit, kudy hra chodí.</small>}
+          </form>
+        )}
+
+        {rateKey && (
           <form
             className="suggest"
             onSubmit={(e) => {
@@ -274,7 +384,8 @@ export default function Results({ id, setScene }: { id: string; setScene: SetSce
             </div>
             {sent && <small className="ok">Díky, návrh jsme uložili.</small>}
           </form>
-        </section>
+        )}
+      </section>
       )}
 
       <section className="panel soon-teaser">

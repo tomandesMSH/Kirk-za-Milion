@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SetScene } from '../App'
 import { QUESTIONS, TOPICS, type QuestionDef, type TopicId } from '../data/questions'
+import { sourceLabel } from '../data/feedback'
 import { TIERS } from '../data/world'
 import { formatDay } from '../game/daily'
 import {
@@ -472,8 +473,41 @@ export default function Admin({ setScene }: { setScene: SetScene }) {
                 Den #{r.day} <small>{formatDay(r.day)}</small>
               </div>
               <b>
-                {String(r.avg).replace('.', ',')} <span className="muted">· {r.count}×</span>
+                {r.avg == null ? '–' : String(r.avg).replace('.', ',')} <span className="muted">· {r.count}×</span>
+                {!!r.comments && <span className="muted"> · 💬 {r.comments}</span>}
               </b>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="panel">
+        <h2>KOMENTÁŘE {data && <small>{data.comments.length}</small>}</h2>
+        <ul className="admin-list">
+          {data?.comments.map((c, i) => (
+            <li key={i}>
+              <div>
+                {c.comment}
+                <small>
+                  Den #{c.day} · {new Date(c.at).toLocaleString('cs-CZ')}
+                </small>
+              </div>
+              <b>{c.rating ? '★'.repeat(c.rating) : <span className="muted">bez hvězd</span>}</b>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="panel">
+        <h2>ODKUD HRÁČI PŘIŠLI {data && <small>{data.sources.reduce((n, x) => n + x.count, 0)} odpovědí</small>}</h2>
+        <ul className="admin-list">
+          {data?.sources.map((x) => (
+            <li key={x.source}>
+              <div>
+                {sourceLabel(x.source)}
+                {x.details.length > 0 && <small>{x.details.join(' · ')}</small>}
+              </div>
+              <b>{x.count}×</b>
             </li>
           ))}
         </ul>
