@@ -7,7 +7,7 @@ import { ROUNDS, ROUND_SECONDS, dayNumber, hashString } from '../game/daily'
 import type { Answer } from '../game/match'
 import { descentMs } from './Scene'
 import { sfx } from '../game/sound'
-import { checkAnswer, fetchShare, flushPending, isOnline, startRound as startServerRound, submitGame } from '../game/online'
+import { checkAnswer, fetchShare, flushPending, isOnline, probeRound, startRound as startServerRound, submitGame } from '../game/online'
 import { formatShare } from '../game/stats'
 import { currentStreak, finishedGames, getState, total, update, useStore, type GameRecord, type Mode, type RoundRecord } from '../game/storage'
 import { go } from '../nav'
@@ -27,6 +27,8 @@ interface Reveal {
   canonical: string | null
   input: string
   fuzzy: boolean
+  /** Kolo už proběhlo dřív (jiné zařízení), jen přebíráme výsledek ze serveru. */
+  earlier: boolean
   share: number
   /** Skutečný podíl ze serveru (jinak je share odhad). */
   real: boolean
@@ -157,12 +159,12 @@ export default function Play({ mode, day, questions, setScene }: Props) {
   }, [phase, count, startRound, roundIdx])
 
   const finishRound = useCallback(
-    (m: { answer: Answer; fuzzy: boolean } | null, typed: string, triesSoFar: number) => {
+    (m: { answer: Answer; fuzzy: boolean } | null, typed: string, triesSoFar: number, earlier = false) => {
       if (finishing.current) return
       // Kolo už je zapsané (např. jiná instance komponenty) – nic neukládáme podruhé.
       if ((getState().games[id]?.rounds.length ?? 0) !== roundIdx) return
       finishing.current = true
-      const timeMs = Math.min(ROUND_MS, ROUND_MS - (deadline.current - Date.now()))
+      const timeMs = earlier ? ROUND_MS : Math.min(ROUND_MS, ROUND_MS - (deadline.current - Date.now()))
       const tier: Tier = m ? m.answer.tier : 0
       const before = record ? total(record) : 0
       const round: RoundRecord = {
@@ -184,6 +186,7 @@ export default function Play({ mode, day, questions, setScene }: Props) {
         canonical: round.canonical,
         input: typed,
         fuzzy: round.fuzzy,
+        earlier,
         share: m ? m.answer.est : 0,
         real: false,
         flavor: pick(TIERS[tier].flavor, q.id + tier + day),
@@ -216,6 +219,30 @@ export default function Play({ mode, day, questions, setScene }: Props) {
     },
     [q, id, record, day, roundIdx],
   )
+
+  // Kolo otevřené dřív na jiném zařízení má na serveru starý začátek. Zjistíme to hned,
+  // ať hráč nepíše odpověď, kterou by server stejně odmítl jako pozdní.
+  const finishRef = useRef(finishRound)
+  finishRef.current = finishRound
+  const questionsRef = useRef(questions)
+  questionsRef.current = questions
+  useEffect(() => {
+    if (phase !== 'question' || mode !== 'daily') return
+    let live = true
+    probeRound(day, roundIdx, questionsRef.current[roundIdx]).then(
+      (res) => {
+        // Když už běží odeslaná odpověď, rozhodne ona.
+        if (!live || checkingRef.current) return
+        if (res.ok) finishRef.current({ answer: res.answer, fuzzy: res.fuzzy }, res.answer.canonical, 0, true)
+        else if (res.reason === 'time') finishRef.current(null, '', 0, true)
+        else if (res.reason === 'done') setNetError('Tenhle den už máš odehraný na jiném zařízení.')
+      },
+      (x) => console.warn('[hra] stav kola', (x as Error).message),
+    )
+    return () => {
+      live = false
+    }
+  }, [phase, mode, day, roundIdx])
 
   // časovač
   useEffect(() => {
@@ -407,7 +434,7 @@ export default function Play({ mode, day, questions, setScene }: Props) {
           className={'drop-chip' + (reveal.tier ? '' : ' miss') + (phase === 'sinking' ? ' gone' : '')}
           style={{ '--to': dropTo + '%', '--dur': 300 + LINE_TIERS.filter((x) => x <= reveal.tier).length * 190 + 'ms' } as React.CSSProperties}
         >
-          {reveal.tier ? `„${reveal.input}“ ▼` : 'TIMEOUT'}
+          {reveal.tier ? `„${reveal.input}“ ▼` : reveal.earlier ? 'UŽ ODEHRÁNO' : 'TIMEOUT'}
         </div>
       )}
 
@@ -433,7 +460,9 @@ export default function Play({ mode, day, questions, setScene }: Props) {
             )}
           </div>
           {reveal.canonical && <div className="reveal-share">totéž napsalo ~{formatShare(reveal.share)} hráčů{reveal.real ? '' : ' (odhad)'}</div>}
-          <p className="reveal-flavor">{reveal.flavor}</p>
+          <p className="reveal-flavor">
+            {reveal.earlier ? 'Tuhle otázku už jsi dnes otevřel(a) dřív, nejspíš na jiném zařízení. Platí výsledek odtamtud.' : reveal.flavor}
+          </p>
           {isNewbie && reveal.tier > 0 && <p className="hint">Čím méně lidí napíše totéž, tím hlouběji klesneš.</p>}
           <button type="button" className="btn-primary" onClick={descend} autoFocus>
             {roundIdx + 1 >= ROUNDS ? 'VÝSLEDKY ▼' : 'HLOUBĚJI ▼'}

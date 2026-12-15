@@ -341,6 +341,18 @@ export async function startRound(day: number, idx: number) {
 export async function checkAnswer(mode: Mode, day: number, idx: number, q: QuestionDef, raw: string): Promise<CheckResult> {
   const key = normalize(raw, q)
   if (!key) return { ok: false, reason: 'miss' }
+  return checkKey(mode, day, idx, q, key)
+}
+
+/**
+ * Zjistí, jestli kolo denní hry na serveru už neproběhlo (třeba na jiném zařízení).
+ * Prázdný klíč server nikam nezapisuje: 'miss' = kolo běží, 'time' = dávno vypršelo, ok = už je zodpovězené.
+ */
+export function probeRound(day: number, idx: number, q: QuestionDef): Promise<CheckResult> {
+  return checkKey('daily', day, idx, q, '')
+}
+
+async function checkKey(mode: Mode, day: number, idx: number, q: QuestionDef, key: string): Promise<CheckResult> {
   if (!sb) throw new Error('Hra potřebuje připojení k serveru.')
   await startOnline()
   const { data, error } = await sb.rpc('check_answer', { p_mode: mode, p_day: day, p_idx: idx, p_qid: q.id, p_key: key })

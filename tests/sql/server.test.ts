@@ -91,6 +91,17 @@ describe('denní hra', () => {
     expect(await check(A, 'daily', today, 3, qidOf(today, 3), 'x')).toEqual({ ok: false, reason: 'time' })
   })
 
+  it('prázdný klíč jen zjistí stav kola a nic nezapíše', async () => {
+    const probe = (idx: number) => check(B, 'daily', today, idx, qidOf(today, idx), '')
+    expect(await probe(0)).toEqual({ ok: false, reason: 'miss' })
+    const row = (await db.query<{ misses: string[]; canonical: string | null }>('select misses, canonical from public.daily_rounds where user_id = $1 and day = $2 and idx = 0', [B, today])).rows[0]
+    expect(row).toEqual({ misses: [], canonical: null })
+    await db.query("update public.daily_rounds set started_at = now() - interval '1 hour' where user_id = $1 and idx = 0", [B])
+    expect(await probe(0)).toEqual({ ok: false, reason: 'time' })
+    // Zodpovězené kolo vrátí původní odpověď i po limitu.
+    expect((await check(A, 'daily', today, 0, qidOf(today, 0), '')).ok).toBe(true)
+  })
+
   it('slovník dneška ukáže až po odeslání a skóre spočítá server', async () => {
     const qid = qidOf(today, 0)
     expect(await rpc(A, 'question_answers', [[qid]])).toEqual({})
