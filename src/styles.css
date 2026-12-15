@@ -1917,9 +1917,42 @@ body:has(.play) .app-meta {
   text-underline-offset: 2px;
 }
 
+.app-part {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
 .app-set:hover,
-.app-set[aria-expanded='true'] {
+.app-set.on,
+.app-part:hover,
+.app-part.on {
   color: var(--text);
+}
+
+.app-meta-pop ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+
+.app-meta-pop li {
+  margin: 2px 0;
+}
+
+.app-meta-hash {
+  margin-top: 4px !important;
+  font-size: 10px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.app-meta-pop a {
+  color: var(--amber);
 }
 
 .app-meta-pop {

@@ -1,4 +1,9 @@
-/** Verze buildu (vite.config.ts), např. „version 0.1.110 (commit abc1234)“. */
-declare const __APP_VERSION__: string
-/** Celý hash commitu buildu (pro kontrolu aktualizací přes /version.json). */
-declare const __APP_COMMIT__: string
+/** Údaje o buildu (vite.config.ts): verze, pořadí commitu, hash a poslední commity. */
+declare const __APP_INFO__: {
+  version: string
+  count: number
+  commit: string
+  subject: string
+  recent: { hash: string; subject: string }[]
+  repo: string
+}
