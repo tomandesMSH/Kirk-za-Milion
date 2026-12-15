@@ -5,7 +5,8 @@
 //  4. vygeneruje seed.sql pro Supabase do soukromého repozitáře (slovníky nesmí do veřejného).
 // Spuštění: npm run data:sync
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { ROUNDS, dayNumber } from '../src/game/daily'
@@ -40,6 +41,9 @@ if (problems.length) {
 // --- 2. veřejný seznam otázek -----------------------------------------------------
 
 const lit = (s: string) => JSON.stringify(s)
+// Sada otázek: „volume“ = počet sad (questions-N.ts) v datovém repozitáři, hash = otisk otázek i slovníků.
+const volume = readdirSync(dataDir).filter((f) => /^questions-\d+\.ts$/.test(f)).length
+const setHash = createHash('sha256').update(JSON.stringify(QUESTIONS)).digest('hex').slice(0, 7)
 const meta = QUESTIONS.map((q) => {
   const extra = (q.num ? ', num: true' : '') + (q.keys ? ', keys: true' : '')
   return `  { id: ${lit(q.id)}, q: ${lit(q.q)}, topic: ${lit(q.topic)}${extra} },`
@@ -77,6 +81,9 @@ export interface QuestionDef {
 export const QUESTIONS: QuestionDef[] = [
 ${meta.join('\n')}
 ]
+
+/** Sada otázek: počet sad v datovém repozitáři a otisk otázek i slovníků. */
+export const QUESTION_SET = { volume: ${volume}, hash: ${lit(setHash)} }
 `,
 )
 

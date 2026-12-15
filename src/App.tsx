@@ -11,6 +11,7 @@ import Soon from './components/Soon'
 import Leaderboard from './components/Leaderboard'
 import Admin from './components/Admin'
 import Privacy from './components/Privacy'
+import VersionInfo from './components/VersionInfo'
 import { startOnline } from './game/online'
 import { dayNumber, questionsForDay } from './game/daily'
 import { QUESTIONS } from './data/questions'
@@ -123,7 +124,7 @@ export default function App() {
       <Scene depth={scene.depth} anchor={scene.anchor} probeX={scene.probeX} avatar={store.settings.avatar} reduceMotion={store.settings.reduceMotion} />
       <TopBar />
       <main className="screen">{screen}</main>
-      <div className="app-version" aria-hidden="true">{__APP_VERSION__}</div>
+      <VersionInfo />
     </>
   )
 }

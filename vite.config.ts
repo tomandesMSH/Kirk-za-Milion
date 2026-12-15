@@ -28,9 +28,27 @@ function appVersion(): string {
   return hash ? `ver ${version} (${commit})` : `ver ${version}`
 }
 
+const COMMIT = process.env.CF_PAGES_COMMIT_SHA ?? (() => {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  } catch {
+    return 'dev'
+  }
+})()
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // /version.json: podle něj hra pozná, že je nasazená novější verze.
+    {
+      name: 'version-json',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ commit: COMMIT }) + '\n' })
+      },
+    },
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
+    __APP_COMMIT__: JSON.stringify(COMMIT),
   },
 })

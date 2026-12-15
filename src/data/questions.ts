@@ -160,3 +160,6 @@ export const QUESTIONS: QuestionDef[] = [
   { id: "http-hlavicka", q: "Napiš HTTP hlavičku", topic: "web" },
   { id: "js-metoda", q: "Napiš metodu nebo funkci z JavaScriptu", topic: "web" },
 ]
+
+/** Sada otázek: počet sad v datovém repozitáři a otisk otázek i slovníků. */
+export const QUESTION_SET = { volume: 4, hash: "77d9f5b" }
