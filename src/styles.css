@@ -416,25 +416,35 @@ button:disabled {
 }
 
 /* Texty na scéně mají tmavý podklad, ať vystoupí z pestrého pozadí. */
-.home-intro,
+.intro-box,
 .home > .foot,
 .home > .soon-link {
   background: rgba(11, 16, 32, 0.82);
   border: 1px solid var(--line);
 }
 
-.home-intro {
+.intro-box {
   margin-top: 12px;
   padding: 10px 16px 8px;
 }
 
-.home-intro .lead {
+.intro-box .lead {
   margin-top: 0;
   color: var(--text);
 }
 
-.home-intro .muted {
+.intro-box .muted,
+.intro-box .kicker {
   color: #c9d6ee;
+}
+
+.intro-box .lead:last-child {
+  margin-bottom: 0;
+}
+
+.play-intro .intro-box {
+  margin: 14px 0 4px;
+  padding-bottom: 10px;
 }
 
 .home > .soon-link {
@@ -1552,7 +1562,7 @@ button:disabled {
   .home {
     padding-top: calc(13vh - 20px);
   }
-  .home-intro {
+  .intro-box {
     padding: 8px 10px 6px;
   }
   .home-links {

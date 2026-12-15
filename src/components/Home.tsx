@@ -71,7 +71,7 @@ export default function Home({ setScene }: { setScene: SetScene }) {
         <Logo />
         <sup className="day-no">#{today}</sup>
       </div>
-      <div className="home-intro">
+      <div className="intro-box">
         <p className="lead">Napiš odpověď, na kterou ostatní ajťáci nepřijdou.</p>
         <p className="muted">7 otázek z IT · 25 sekund · od UI až ke křemíku</p>
         <button type="button" className="link" onClick={() => setRules((r) => !r)} aria-expanded={rules}>

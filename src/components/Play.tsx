@@ -335,8 +335,10 @@ export default function Play({ mode, day, questions, setScene }: Props) {
     return (
       <div className="play-intro">
         <Logo />
-        <div className="kicker">{label}</div>
-        <p className="lead">{mode === 'unlimited' ? 'Sestup za sestupem · vzácnější odpovědi tě stáhnou hlouběji' : '7 otázek z IT · 25 sekund na každou · vzácnější odpovědi klesají hlouběji'}</p>
+        <div className="intro-box">
+          <div className="kicker">{label}</div>
+          <p className="lead">{mode === 'unlimited' ? 'Sestup za sestupem · vzácnější odpovědi tě stáhnou hlouběji' : '7 otázek z IT · 25 sekund na každou · vzácnější odpovědi klesají hlouběji'}</p>
+        </div>
         {!isOnline() ? (
           <p className="muted">Hra potřebuje připojení k serveru a tahle verze ho nemá nastavené.</p>
         ) : phase === 'intro' ? (
