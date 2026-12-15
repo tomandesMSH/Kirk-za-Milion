@@ -347,15 +347,27 @@ button:disabled {
   align-items: baseline;
   gap: 0.22em;
   color: var(--amber);
+  /* Tmavý pixelový obrys, ať nápis nesplývá s pozadím (lišta scény, světlá obloha). */
+  --outline: 3px 0 0 var(--bg), -3px 0 0 var(--bg), 0 3px 0 var(--bg), 0 -3px 0 var(--bg), 3px 3px 0 var(--bg),
+    -3px 3px 0 var(--bg), 3px -3px 0 var(--bg), -3px -3px 0 var(--bg);
   text-shadow:
-    0 4px 0 #6b4700,
-    0 0 24px rgba(255, 176, 0, 0.25);
+    var(--outline),
+    0 6px 0 #6b4700,
+    0 9px 0 var(--bg);
 }
 
 .logo-b {
   font-size: 0.42em;
   color: var(--green);
-  text-shadow: none;
+  text-shadow:
+    2px 0 0 var(--bg),
+    -2px 0 0 var(--bg),
+    0 2px 0 var(--bg),
+    0 -2px 0 var(--bg),
+    2px 2px 0 var(--bg),
+    -2px 2px 0 var(--bg),
+    2px -2px 0 var(--bg),
+    -2px -2px 0 var(--bg);
 }
 
 .logo-small {
@@ -395,6 +407,7 @@ button:disabled {
   font-family: var(--pixel);
   color: var(--green);
   font-size: 18px;
+  text-shadow: 2px 0 0 var(--bg), -2px 0 0 var(--bg), 0 2px 0 var(--bg), 0 -2px 0 var(--bg);
 }
 
 .home .muted {
